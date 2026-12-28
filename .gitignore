@@ -1,0 +1,13 @@
+*
+!.gitignore
+!.gitattributes
+!Build.ps1
+!README.md
+!Source/
+!Source/**/
+!Source/**/*.cs
+!Languages/
+!Languages/*.txt
+!media/
+!media/*.png
+!media/*.gif
