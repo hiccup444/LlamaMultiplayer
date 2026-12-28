@@ -70,7 +70,8 @@ namespace LlamaCoop
             bool point=false,turn=false;
             if(same)
             {
-                var pos=new Vector2(target.x,target.y);
+                var guest=s.avatars.Guest(s.tracking);
+                Vector2 pos=guest?(Vector2)guest.position:new Vector2(target.x,target.y);
                 Vector2 here=s.hero.transform.position;
                 if(s.area=="MainScene")
                 {

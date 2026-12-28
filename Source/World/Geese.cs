@@ -13,10 +13,11 @@ namespace LlamaCoop
         const int maxGooseIndex = 4096;
         const float chaseTimeoutSeconds = 1.5f;
 
-        struct Chase
+        sealed class Chase
         {
-            internal Vector2 at;
-            internal float heard;
+            internal string who;
+            internal float heard, sent;
+            internal AnimalTrail trail;
         }
 
         readonly Dictionary<int, Chase> chases = new Dictionary<int, Chase>();
@@ -90,7 +91,7 @@ namespace LlamaCoop
         }
 
         void SendGoose(int index, int state, Vector2 at, bool reliable = true) =>
-            session.AskHost(new Parcel { op = "goose", area = session.area, count = index, pose = state, x = at.x, y = at.y }, reliable);
+            session.AskHost(new Parcel { op = "goose", area = session.area, count = index, pose = state, x = at.x, y = at.y, time = session.Now }, reliable);
 
         [FromGuest("goose", limited: false)]
         void Goose(string who, Parcel m)
@@ -103,7 +104,7 @@ namespace LlamaCoop
                 if (!goneByFloor.TryGetValue(m.area, out var away)) goneByFloor[m.area] = away = new HashSet<int>();
                 away.Add(m.count);
             }
-            var news = new Parcel { op = "goose", area = m.area, key = who, count = m.count, pose = m.pose, x = m.x, y = m.y };
+            var news = new Parcel { op = "goose", area = m.area, key = who, count = m.count, pose = m.pose, x = m.x, y = m.y, time = m.time };
             session.Broadcast(news, who, m.pose != chasingUs, m.area);
             if (who != session.Me) GooseMoved(news);
         }
@@ -123,6 +124,10 @@ namespace LlamaCoop
                 if (!global::Log.SequenceActive) go.SetActive(false);
                 return;
             }
+            if (missing.Contains(m.count) || !(m.time >= 0 && m.time < float.MaxValue)) return;
+            chases.TryGetValue(m.count, out var chase);
+            bool continuing = chase != null && chase.who == m.key && session.Now - chase.heard < chaseTimeoutSeconds;
+            if (continuing && m.time < chase.sent) return;
             // lower player ID wins if we both woke it up
             if (onUs.Contains(m.count) && string.CompareOrdinal(session.Me, m.key) < 0) return;
             onUs.Remove(m.count);
@@ -133,7 +138,11 @@ namespace LlamaCoop
                 go.transform.position = new Vector3(m.x, m.y, go.transform.position.z);
                 return;
             }
-            chases[m.count] = new Chase { at = new Vector2(m.x, m.y), heard = session.Now };
+            if (!continuing)
+                chases[m.count] = chase = new Chase { who = m.key };
+            chase.heard = session.Now;
+            chase.sent = m.time;
+            chase.trail.Add(new Vector2(m.x, m.y), m.time, chase.heard, true);
         }
 
         [FromHost("geese", needsFarm: true)]
@@ -144,14 +153,14 @@ namespace LlamaCoop
 
         internal void Move()
         {
-            if (chases.Count == 0 || !flock) return;
+            if (chases.Count == 0 || !flock || !session.hero || Time.deltaTime <= 0) return;
+            var screen = View.Here(session.hero.transform.position);
             foreach (var pair in chases)
             {
                 var go = pair.Key < flock.spawnedMonsters.Count ? flock.spawnedMonsters[pair.Key] : null;
                 if (!go || !go.TryGetComponent(out global::Log goose) || session.Now - pair.Value.heard >= chaseTimeoutSeconds) continue;
                 Vector2 from = go.transform.position;
-                float speed = Mathf.Max(goose.moveSpeed * 1.5f, Vector2.Distance(from, pair.Value.at) * 4);
-                var next = Vector2.MoveTowards(from, pair.Value.at, speed * Time.deltaTime);
+                var next = pair.Value.trail.Next(from, screen, session.Now, Time.deltaTime);
                 if (next == from) continue;
                 go.transform.position = new Vector3(next.x, next.y, go.transform.position.z);
                 goose.changeAnim(next - from);

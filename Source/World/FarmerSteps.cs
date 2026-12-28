@@ -17,7 +17,8 @@ namespace LlamaCoop
         readonly List<Parcel> nearby = new List<Parcel>();
 
         int visit, repeats;
-        long sequence;
+        readonly double started = Time.unscaledTimeAsDouble;
+        long lastStamp;
         float sentAt, nextRelay;
         Vector2 stood;
         Parcel lastStep;
@@ -32,11 +33,13 @@ namespace LlamaCoop
         {
             visit = (visit + 1) % 256;
             Repeat();
-            session.AskHost(new Parcel { op = "enter", area = area, seq = sequence, count = visit });
+            session.AskHost(new Parcel { op = "enter", area = area, seq = lastStamp, count = visit });
         }
 
         // The packet where someone stopped can get lost.
         internal void Repeat() => repeats = repeatsAfterStop;
+
+        internal bool Stopped => lastStep?.walking == true && session.hero.MoveVector == Vector3.zero;
 
         internal void Send()
         {
@@ -47,11 +50,15 @@ namespace LlamaCoop
             {
                 op = "motion", area = session.area, visit = visit, person = farmer.number, key = session.Me,
                 x = position.x, y = position.y, count = (int)hero.direction, pose = (int)hero.currentState,
-                walking = (position - stood).sqrMagnitude > barelyMoved * barelyMoved,
+                walking = hero.MoveVector != Vector3.zero && (position - stood).sqrMagnitude > barelyMoved * barelyMoved,
                 wet = hero.playerIn == PlayerIn.Water
             };
             stood = position;
-            if (hero.riddenAnimal) step.mount = hero.riddenAnimal.animalTrait.id;
+            if (hero.riddenAnimal)
+            {
+                step.mount = hero.riddenAnimal.animalTrait.id;
+                step.count = (int)Rider.Facing(hero.riddenAnimal, hero.direction);
+            }
             session.WriteLeads(step);
             if (session.simulation != session.Me)
             {
@@ -69,7 +76,9 @@ namespace LlamaCoop
 
             sentAt = session.Now;
             lastStep = step;
-            step.seq = ++sequence;
+            // Milliseconds since joining double as the step number.
+            long stamp = (long)System.Math.Round((Time.unscaledTimeAsDouble - started) * 1000);
+            step.seq = lastStamp = System.Math.Max(stamp, lastStamp + 1);
             if (!session.Hosting) Pose(farmer, step);
             session.AskHost(step, reliable: false);
         }
@@ -98,6 +107,8 @@ namespace LlamaCoop
             member.pose = msg.pose;
             member.mount = msg.mount;
             member.wet = msg.wet;
+            if (msg.key != session.Me && msg.area == session.area)
+                session.avatars.Step(msg.key, member);
         }
 
         [FromHost("motion")]

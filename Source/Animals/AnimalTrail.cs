@@ -8,8 +8,9 @@ namespace LlamaCoop
         Vector2 goal,speed,pace;
         float received,stamp,span;
         bool walking;
+        internal bool settling { get; private set; }
 
-        internal void Add(Vector2 pos,float sent,float now,bool moving)
+        internal void Add(Vector2 pos,float sent,float now,bool moving,bool following=false)
         {
             span=sent-stamp;
             var delta=pos-goal;
@@ -20,7 +21,7 @@ namespace LlamaCoop
             }
             else
             {
-                pace=Pace(pace,delta/span,moving && walking);
+                pace=following ? Vector2.ClampMagnitude(delta/span,10) : Pace(pace,delta/span,moving && walking);
             }
             goal=pos;
             walking=moving;
@@ -35,9 +36,10 @@ namespace LlamaCoop
             return !walking || Vector2.Dot(step,pace)<=0?step:Vector2.Lerp(pace,step,.8f);
         }
 
-        internal Vector2 Next(Vector2 from,View screen,float now,float dt)
+        internal Vector2 Next(Vector2 from,View screen,float now,float dt,bool following=false)
         {
-            if(!screen.Contains(from,1.5f) || (goal-from).sqrMagnitude>2.25f)
+            settling=false;
+            if(!screen.Contains(from,1.5f) || !following && (goal-from).sqrMagnitude>2.25f)
             {
                 speed=Vector2.zero;
                 return AnimalMotion.Step(from,goal,screen,dt);
@@ -48,12 +50,14 @@ namespace LlamaCoop
             if(span>.001f)
             {
                 float age=now-received-Mathf.Min(span,.065f);
+                float coast=following ? .24f : .14f;
                 if(!walking)age=Mathf.Min(age,0);
-                else if(age>.24f)
+                else if(age>coast)
                 {
-                    // Ease out if the next packet never turns up.
-                    float t=Mathf.Clamp01((age-.24f)/.5f);
-                    age=.24f+.5f*t*(1-.5f*t);
+                    // Wandering animals slow down at the end of each short walk.
+                    float brake=following ? .5f : .36f;
+                    float t=Mathf.Clamp01((age-coast)/brake);
+                    age=coast+brake*t*(1-.5f*t);
                 }
                 point+=pace*age;
             }
@@ -65,7 +69,17 @@ namespace LlamaCoop
             }
             if(!walking && (point-from).sqrMagnitude<.00001f && speed.sqrMagnitude<.001f)return from;
             if(dt<=0)return from;
-            var next=Vector2.SmoothDamp(from,point,ref speed,.09f,5f,Mathf.Min(dt,.04f));
+            // Followers run to catch up. Switching to the herd speed halfway through a run makes them stutter.
+            if(following)return Vector2.SmoothDamp(from,point,ref speed,.13f,13f,Mathf.Min(dt,.04f));
+            // A late stop can put us a few pixels ahead. Don't turn the animal around.
+            var offset=point-from;
+            float ahead=-Vector2.Dot(offset,pace);
+            if(ahead>0 && offset.sqrMagnitude<.16f)
+            {
+                settling=true;
+                if(walking)point+=pace*(ahead/pace.sqrMagnitude);
+            }
+            var next=Vector2.SmoothDamp(from,point,ref speed,settling ? .2f : .09f,5f,Mathf.Min(dt,.04f));
             return AnimalMotion.Step(from,next,screen,dt);
         }
     }

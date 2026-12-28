@@ -201,6 +201,7 @@ namespace LlamaCoop
                 local.ReleaseAnimals();
                 LetKidsGo(true);
                 previousTown.Clear();
+                local.pace.Clear();
                 fullTown = 0;
                 townReceived = 0;
             }

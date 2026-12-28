@@ -54,7 +54,7 @@ namespace LlamaCoop
         // A roster can arrive after a newer movement packet.
         internal void KeepPosition(Member old)
         {
-            if(area!=old.area || watching!=old.watching || visit!=old.visit || entered!=old.entered || step>=old.step)return;
+            if(number!=old.number || area!=old.area || watching!=old.watching || visit!=old.visit || entered!=old.entered || step>=old.step)return;
             step=old.step;
             x=old.x;y=old.y;
             moving=old.moving;

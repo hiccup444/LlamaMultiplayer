@@ -46,7 +46,7 @@ namespace LlamaCoop
     {
         // The last part changes when two builds of the same version can't talk to each other.
         internal static string Mismatch(string host) => "You need the same game and mod versions. Host: "+host+". You: "+Version+".";
-        internal static string Version => UnityEngine.Application.version+"/"+Plugin.Version+"/37";
+        internal static string Version => UnityEngine.Application.version+"/"+Plugin.Version+"/38";
         internal const int maxPacketBytes = 500_000;
         internal const int maxUncompressedBytes = 4 * 1024 * 1024;
         static readonly JsonSerializerSettings options = new JsonSerializerSettings {

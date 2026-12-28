@@ -19,6 +19,7 @@ namespace LlamaCoop
             internal int pose=-1;
             internal Rider ride;
             internal GameObject water;
+            internal readonly FarmerWalk walk = new FarmerWalk();
 
             internal void Draw(Member person,GenericAnimal mount,PlayerMovement hero)
             {
@@ -26,15 +27,17 @@ namespace LlamaCoop
                 {
                     ride.Remove();
                     ride=null;
-                    root.transform.position=new Vector3(person.x,person.y,0);
+                    walk.Start(person,Time.unscaledTimeAsDouble);
                     pose=-1;
                 }
                 if(mount && ride==null)
                 {
                     ride=new Rider(mount,root.transform,body,gear.Find(g=>g.bodyPart=="bottoms"));
+                    walk.Start(person,Time.unscaledTimeAsDouble);
                     pose=-1;
                 }
-                bool wading=person.wet && !mount;
+                var frame=walk.Draw(person,Time.unscaledTimeAsDouble);
+                bool wading=frame.wet && !mount;
                 if(wading && !water)
                 {
                     var image=hero.transform.Find("PlayerImage");
@@ -43,23 +46,18 @@ namespace LlamaCoop
                     {
                         water=Object.Instantiate(source.gameObject,body.transform,false);
                         var mask=water.GetComponent<WaterScript>();
-                        if(mask && mask.targetRenderer==image.GetComponent<SpriteRenderer>())
-                            mask.targetRenderer=body.GetComponent<SpriteRenderer>();
+                        // The water copy can still point at the local player's mask.
+                        if(mask && (!mask.mask || !mask.mask.transform.IsChildOf(body.transform)))mask.enabled=false;
+                        else if(mask)mask.targetRenderer=body.GetComponent<SpriteRenderer>();
                     }
                 }
                 if(water && water.activeSelf!=wading)water.SetActive(wading);
-                var dir=DirectionExtension.ToVector2((Direction)person.direction);
+                var dir=DirectionExtension.ToVector2((Direction)frame.direction);
                 if(dir==Vector2.zero)dir=Vector2.down;
-                if(ride!=null)dir=ride.Draw(dir,person.wet);
-                else
-                {
-                    var t=root.transform;
-                    var to=new Vector3(person.x,person.y,0);
-                    t.position=Street.Contains(t.position)!=Street.Contains(to)?to:
-                        Vector3.Lerp(t.position,to,1-Mathf.Exp(-24*Time.unscaledDeltaTime));
-                }
-                Pose(mount?(int)PlayerState.sit:person.pose);
-                Move(dir,!mount && person.moving);
+                if(ride!=null)ride.Draw(dir,frame);
+                else root.transform.position=frame.feet;
+                Pose(mount?(int)PlayerState.sit:frame.pose);
+                Move(dir,!mount && frame.walking);
             }
             internal void Move(Vector2 direction,bool moving)
             {
@@ -117,6 +115,7 @@ namespace LlamaCoop
             var skin=body.AddComponent<SpriteRenderer>();
             var source=image.GetComponent<SpriteRenderer>();
             skin.sharedMaterial=source.sharedMaterial;
+            skin.maskInteraction=source.maskInteraction;
             skin.sortingLayerID=source.sortingLayerID;
             skin.sprite=source.sprite;
             skin.color=hero.colors.colorDictionary[copy.player.appearance.skinColorId].color;
@@ -139,6 +138,7 @@ namespace LlamaCoop
                 var sprite=go.AddComponent<SpriteRenderer>();
                 sprite.sprite=src.sprite;sprite.sortingLayerID=src.sortingLayerID;sprite.sortingOrder=src.sortingOrder;
                 sprite.sharedMaterial=src.sharedMaterial;
+                sprite.maskInteraction=src.maskInteraction;
                 var layer=original.GetComponent<SortingGroup>();
                 var clothing=go.AddComponent<SortingGroup>();
                 clothing.sortingLayerID=layer?layer.sortingLayerID:src.sortingLayerID;
@@ -182,6 +182,12 @@ namespace LlamaCoop
         }
 
         internal Transform Find(string id)=>players.TryGetValue(id,out var player) && player.root?player.root.transform:null;
+
+        internal void Step(string id,Member person)
+        {
+            if(players.TryGetValue(id,out var guest))
+                guest.walk.Add(person,Time.unscaledTimeAsDouble);
+        }
 
         internal void Draw(Session session)
         {

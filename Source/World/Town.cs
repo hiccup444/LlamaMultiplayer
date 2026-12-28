@@ -143,7 +143,9 @@ namespace LlamaCoop
                 }
                 if(!obj || !obj.activeInHierarchy)continue;
                 var c=obj.GetComponent<GenericCharacter>();
-                if(!c || !c.info || c.info.m.follow || c.conversation || c.onStairs)continue;
+                if(!c)continue;
+                local.pace.Forget(c);
+                if(!c.info || c.info.m.follow || c.conversation || c.onStairs)continue;
                 if(child!=(c.info is ChildrenInfo))continue;
                 Vector3 position=c.transform.position;
                 var target=new Vector3(p.x,p.y,position.z);
@@ -163,13 +165,19 @@ namespace LlamaCoop
                     {
                         path.destination=dest;
                         if(!path.enabled)c.SetWakeUpTrue(false);
-                        if(path.isActiveAndEnabled && gap<4)path.SearchPath();
+                        if(path.isActiveAndEnabled && gap<64)path.SearchPath();
                     }
                 }
                 if(!p.moving && path && path.isActiveAndEnabled && !c.stop && !arrived)
                     c.SetWakeUpFalse();
                 if(gap<.25f)continue;
-                // Keep the local walk. A late join can put someone a whole street away.
+                if(p.moving && gap<64 && path && path.isActiveAndEnabled && path.canMove &&
+                    !path.reachedEndOfPath && Street.Contains(position)==Street.Contains(target))
+                {
+                    local.pace.Match(c,path,target-position,Now);
+                    continue;
+                }
+                // A late join can put someone a whole street away.
                 if(gap<4)target=Vector3.Lerp(position,target,.7f);
                 if(path && path.isActiveAndEnabled)path.Teleport(target,gap>=4);
                 else c.transform.position=target;

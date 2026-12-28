@@ -118,7 +118,9 @@ namespace LlamaCoop
         sealed class Target
         {
             internal GenericAnimal animal;
-            internal bool walking;
+            internal bool walking,mounted;
+            internal string leader;
+            internal bool following => leader!=null;
             Rigidbody2D body;
             bool restoreBody;
 
@@ -138,7 +140,7 @@ namespace LlamaCoop
             internal int shown=-1;
             internal void Draw(Vector2 movement,float dt)
             {
-                bool moving=movement.sqrMagnitude>.04f*dt*dt;
+                bool moving=!trail.settling && movement.sqrMagnitude>.04f*dt*dt;
                 int next=pose;
                 if(moving)next=AnimalPose.Walk(animal.anim,movement);
                 if(next==shown && (int)animal.currentState==(next&3))return;
@@ -216,21 +218,24 @@ namespace LlamaCoop
                 if(!animals.TryGetValue(point.id,out var a) || !a || a.ridden || a.animalTrait.follow ||
                     Plugin.Current?.Leader(point.id)!=farmer)continue;
                 targets.TryGetValue(point.id,out var target);
-                if(target!=null && target.animal==a && frame.seq<=target.sequence)continue;
+                // A new walker has their own clock.
+                bool sameWalker=target!=null && target.animal==a && target.leader==farmer;
+                if(sameWalker && frame.seq<=target.sequence)continue;
                 if(!a.gameObject.activeSelf)
                 {
                     a.transform.position=point.pos;
                     a.gameObject.SetActive(true);
                 }
-                if(target==null || target.animal!=a)
+                if(!sameWalker)
                 {
                     target?.Release();
-                    targets[point.id]=target=new Target(a);
+                    targets[point.id]=target=new Target(a){leader=farmer};
                 }
                 if(a.aiPath)a.aiPath.canMove=false;
                 target.sequence=frame.seq;
                 target.received=now;
-                target.trail.Add(point.pos,frame.time,now,(point.pose&4)!=0);
+                target.mounted=target.following && frame.mount==point.id;
+                target.trail.Add(point.pos,frame.time,now,(point.pose&4)!=0,target.following);
                 target.pose=point.pose;
             }
         }
@@ -252,9 +257,10 @@ namespace LlamaCoop
                     expired.Add(pair.Key);
                     continue;
                 }
+                if(target.mounted)continue; // Rider moves both of them.
                 var t=a.transform;
                 var from=t.position;
-                var next=target.trail.Next(from,screen,now,dt);
+                var next=target.trail.Next(from,screen,now,dt,target.following);
                 var move=next-(Vector2)from;
                 if(move.sqrMagnitude>0)t.position=new Vector3(next.x,next.y,from.z);
                 target.Draw(move,dt);

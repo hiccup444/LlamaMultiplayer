@@ -16,6 +16,7 @@ namespace LlamaCoop
         readonly Transform water;
         static Sprite[] frames;
         float offset;
+        int lastPose=-1;
 
         static int Number(Sprite sprite)
         {
@@ -88,27 +89,40 @@ namespace LlamaCoop
             }
         }
 
-        internal Vector2 Draw(Vector2 dir,bool wet)
+        // The player can still be facing the last cardinal direction on a diagonal.
+        internal static Direction Facing(GenericAnimal mount,Direction fallback)
         {
+            if(!mount.anim)return fallback;
+            var facing=new Vector2(mount.anim.GetFloat("X"),mount.anim.GetFloat("Y"));
+            if(facing==Vector2.zero)return fallback;
+            var dir=DirectionExtension.ToDirectionVector(facing);
+            if(dir.x!=0)return dir.x>0?Direction.Right:Direction.Left;
+            return dir.y>0?Direction.Up:Direction.Down;
+        }
+
+        internal void Draw(Vector2 dir,FarmerWalk.Step frame)
+        {
+            // A horse outruns the herd. Keep it on the same step as its rider.
             var anim=horse.anim;
-            if(anim)
+            int pose=AnimalPose.Walk(anim,dir);
+            if(!frame.walking)pose&=~4;
+            if(pose!=lastPose && anim && anim.isActiveAndEnabled)
             {
-                var facing=new Vector2(anim.GetFloat("X"),anim.GetFloat("Y"));
-                if(facing!=Vector2.zero)dir=DirectionExtension.ToDirectionVector(facing);
+                AnimalPose.Apply(horse,(byte)pose,Vector2.zero);
+                lastPose=pose;
             }
-            // Stick to the horse between packets.
             offset=Mathf.MoveTowards(offset,dir.x*.2f,8*Time.unscaledDeltaTime);
             float lift=dir.y<0?.65f:dir.y>0?.9f:.77f;
-            var ground=horse.transform.position;
-            root.position=ground+new Vector3(-offset,lift,0);
+            var ground=new Vector3(frame.feet.x+offset,frame.feet.y,0);
+            root.position=new Vector3(frame.feet.x,frame.feet.y+lift,0);
             if(together)
             {
                 together.position=ground;
                 body.transform.position=root.position+standing;
-                horse.transform.position=ground;
                 animal.sortingOrder=dir.y<0?horseOrder+3:horseOrder-1;
             }
-            if(water && water.gameObject.activeSelf!=wet)water.gameObject.SetActive(wet);
+            horse.transform.position=ground;
+            if(water && water.gameObject.activeSelf!=frame.wet)water.gameObject.SetActive(frame.wet);
             if(seat)
             {
                 int first=dir.y<0?0:dir.y>0?3:dir.x>0?6:9;
@@ -125,7 +139,6 @@ namespace LlamaCoop
                     strap.sprite=sprites[Mathf.FloorToInt(t*sprites.Length)%sprites.Length];
                 }
             }
-            return dir;
         }
 
         internal void Remove()

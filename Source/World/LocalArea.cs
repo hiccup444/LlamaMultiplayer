@@ -25,6 +25,7 @@ namespace LlamaCoop
         internal readonly HashSet<GenericCharacter> hidden=new HashSet<GenericCharacter>();
         readonly Dictionary<int,GenericAnimal> animals=new Dictionary<int,GenericAnimal>();
         internal CharacterManager manager;
+        internal readonly TownPace pace=new TownPace();
 
         float refreshAt;
         readonly Dictionary<GenericCharacter,Pathfinding.AIPath> pinned=new Dictionary<GenericCharacter,Pathfinding.AIPath>();
@@ -57,6 +58,7 @@ namespace LlamaCoop
         {
             foreach(var path in pinned.Values)if(path)path.canMove=true;
             pinned.Clear();
+            pace.Clear();
             ReleaseAnimals();
             foreach(var c in hidden) if(c)c.gameObject.SetActive(true);
             hidden.Clear();characters.Clear();animals.Clear();manager=null;

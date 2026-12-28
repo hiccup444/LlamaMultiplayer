@@ -33,7 +33,7 @@ namespace LlamaCoop
         internal readonly HashSet<int> married = new HashSet<int>();
         readonly List<int> taken = new List<int>();
         readonly WorldItems ground = new WorldItems();
-        readonly Avatars avatars = new Avatars();
+        internal readonly Avatars avatars = new Avatars();
         internal readonly LocalArea local = new LocalArea();
         internal readonly ChestAccess chestAccess;
         internal readonly OrderQueue orders;
@@ -412,7 +412,7 @@ namespace LlamaCoop
             }
             CheckMail();
             UpdateCeremony();
-            if (!Watching && Now >= nextStep)
+            if (!Watching && (Now >= nextStep || steps.Stopped))
             {
                 nextStep = Now + stepSeconds;
                 steps.Send();
@@ -472,6 +472,7 @@ namespace LlamaCoop
                 Appearance();
             }
             if (simulation != Me || leaders.Count != 0) local.Align(View.Here(hero.transform.position), Now);
+            local.pace.Walk(Now);
             geese.Move();
             avatars.Draw(this);
             visitingKids.Draw(avatars);
