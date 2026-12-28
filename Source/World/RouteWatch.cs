@@ -12,6 +12,13 @@ namespace LlamaCoop
         public int id;
         public float x,y;
         public bool stopped;
+        public Direction? facing;
+
+        internal static Direction Facing(GenericCharacter c)
+        {
+            if(!c.TryGetComponent(out Animator anim))return 0;
+            return DirectionExtension.ToDirection(new Vector2(anim.GetFloat("X"),anim.GetFloat("Y")));
+        }
     }
 
     [HarmonyPatch(typeof(CharacterManager),"SettledAtDoor")]
@@ -42,9 +49,18 @@ namespace LlamaCoop
             internal bool underway;
             internal int seen;
 
-            internal bool Stopped(Vector2 here,float now)
+            internal bool Stopped(Vector2 here,float now,bool paused)
             {
                 Vector2 dest=path.destination;
+                // A player can stop someone at the door before they take their first step.
+                if(paused && Areas.ValidPoint(dest.x,dest.y) && (dest-here).sqrMagnitude>.25f)
+                {
+                    moved=now;
+                    last=here;
+                    target=dest;
+                    underway=false;
+                    return true;
+                }
                 // Some routes finish a fraction of a tile from their marker.
                 float close=path.isActiveAndEnabled && path.canMove && !path.isStopped ? .5f : .15f;
                 if ((path.isActiveAndEnabled && path.reachedEndOfPath) || !Areas.ValidPoint(dest.x, dest.y) ||
@@ -68,7 +84,7 @@ namespace LlamaCoop
         }
 
         readonly Dictionary<int,Walk> walks=new Dictionary<int,Walk>();
-        readonly Dictionary<int,bool> waitingOnRoute=new Dictionary<int,bool>();
+        readonly Dictionary<int,WaitPoint> waitingOnRoute=new Dictionary<int,WaitPoint>();
         readonly List<WaitPoint> delays=new List<WaitPoint>();
         float renewWait;
         int sample;
@@ -111,14 +127,17 @@ namespace LlamaCoop
                     walk.last=here;
                 }
                 walk.seen=sample;
-                bool stopped=walk.Stopped(here,Now);
+                bool paused=c.stop && !c.onStairs && (c.playerInRange || c.ApproachPaused);
+                bool stopped=walk.Stopped(here,Now,paused);
                 if(!stopped && string.IsNullOrEmpty(c.departingTo))continue;
-                if(!waitingOnRoute.TryGetValue(row.Key,out bool before) || before!=stopped)dirty=true;
-                delays.Add(new WaitPoint{id=row.Key,x=here.x,y=here.y,stopped=stopped});
+                Direction? facing=paused && stopped ? WaitPoint.Facing(c) : (Direction?)null;
+                if(!waitingOnRoute.TryGetValue(row.Key,out var before) || before.stopped!=stopped || before.facing!=facing)
+                    dirty=true;
+                delays.Add(new WaitPoint{id=row.Key,x=here.x,y=here.y,stopped=stopped,facing=facing});
             }
             if(!dirty && waitingOnRoute.Count==delays.Count && (delays.Count==0 || Now<renewWait))return;
             waitingOnRoute.Clear();
-            foreach(var p in delays)waitingOnRoute[p.id]=p.stopped;
+            foreach(var p in delays)waitingOnRoute[p.id]=p;
             renewWait=Now+2;
             AskHost(new Parcel{op="wait",area=area,epoch=epoch,data=Wire.Json(delays)});
         }

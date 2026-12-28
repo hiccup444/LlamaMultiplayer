@@ -12,10 +12,12 @@ namespace LlamaCoop
             internal GenericCharacter person;
             internal AIPath path;
             internal Vector3 destination;
-            internal float extra, until;
+            internal float extra, until, moved, sliding;
+            internal Vector2 last, reported, side;
         }
 
         readonly List<Change> walks = new List<Change>();
+        readonly ContactPoint2D[] contacts = new ContactPoint2D[4];
 
         internal void Clear() => walks.Clear();
 
@@ -43,6 +45,9 @@ namespace LlamaCoop
                 person = person,
                 path = path,
                 destination = path.destination,
+                last = person.transform.position,
+                reported = person.transform.position + offset,
+                moved = now,
                 extra = extra,
                 until = now + .6f
             });
@@ -62,9 +67,44 @@ namespace LlamaCoop
                     continue;
                 }
                 // Move adds to the next pathfinding step. The game still owns maxSpeed.
-                var delta = path.desiredVelocity * (step.extra * Mathf.Min(Time.deltaTime, .05f));
-                path.Move(new Vector3(delta.x, delta.y, 0));
+                var velocity = (Vector2)path.desiredVelocity;
+                var change = velocity * step.extra;
+                if (step.extra > 0) change = PassCorner(ref step, velocity, change, now);
+                walks[i] = step;
+                path.Move(change * Mathf.Min(Time.deltaTime, .05f));
             }
+        }
+
+        // Judy can catch the corner of a beach chair on just one PC.
+        Vector2 PassCorner(ref Change step, Vector2 velocity, Vector2 change, float now)
+        {
+            var here = (Vector2)step.person.transform.position;
+            if ((here - step.last).sqrMagnitude > .0025f)
+            {
+                step.last = here;
+                step.moved = now;
+            }
+            if (now >= step.sliding)
+            {
+                if (now - step.moved < .15f || velocity.sqrMagnitude < .25f || !step.person.myRigidbody) return change;
+                step.moved = now;
+                int count = step.person.myRigidbody.GetContacts(contacts);
+                for (int i = 0; i < count; i++)
+                {
+                    var normal = contacts[i].normal;
+                    if (Vector2.Dot(velocity, normal) >= -.5f) continue;
+                    step.side = Vector2.Perpendicular(normal);
+                    step.sliding = now + .15f;
+                    break;
+                }
+                if (now >= step.sliding) return change;
+            }
+
+            // Follow the edge towards the reported walk, then let the pathfinder take over.
+            float left = Vector2.Dot(step.reported - here, step.side);
+            if (Mathf.Abs(left) < .03f) return change;
+            float speed = step.path.maxSpeed;
+            return step.side * Mathf.Clamp(left * 15, -speed, speed) - velocity;
         }
     }
 }

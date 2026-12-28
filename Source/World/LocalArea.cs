@@ -28,36 +28,51 @@ namespace LlamaCoop
         internal readonly TownPace pace=new TownPace();
 
         float refreshAt;
-        readonly Dictionary<GenericCharacter,Pathfinding.AIPath> pinned=new Dictionary<GenericCharacter,Pathfinding.AIPath>();
-        internal void Pin(GenericCharacter c,bool stop,Delay hold)
+        readonly List<TownPause> pauses=new List<TownPause>();
+
+        internal void SetHold(GenericCharacter c,Delay hold)
         {
-            if(pinned.TryGetValue(c,out var path))
+            for(int i=0;i<pauses.Count;i++)
             {
-                if(!stop)
+                var wait=pauses[i];
+                if(wait.person!=c)continue;
+                if(hold!=null)wait.At(hold);
+                else
                 {
-                    if(path)path.canMove=true;
-                    pinned.Remove(c);
-                    return;
+                    wait.Resume();
+                    pauses.RemoveAt(i);
                 }
+                return;
             }
-            else if(stop && c.TryGetComponent(out path) && path.canMove)
-            {
-                path.canMove=false;
-                pinned[c]=path;
-            }
-            if(!stop)return;
-            var position=c.transform.position;
-            var target=new Vector3(hold.x,hold.y,position.z);
-            if(path && path.isActiveAndEnabled && (position-target).sqrMagnitude>.001f)
-                path.Teleport(target,false);
-            else c.transform.position=target;
-            if(hold.area=="MainScene" && Street.Contains(position)!=Street.Contains(target))
-                StreetCrossing.BringPet(c,target);
+            if(hold==null)return;
+            pace.Forget(c);
+            var pause=new TownPause(c);
+            pause.At(hold);
+            pauses.Add(pause);
         }
+
+        internal void WalkTown(float now)
+        {
+            pace.Walk(now);
+            for(int i=pauses.Count-1;i>=0;i--)
+            {
+                var wait=pauses[i];
+                var c=wait.person;
+                if(!c || !c.isActiveAndEnabled || !c.info ||
+                    !characters.TryGetValue(c.info.id,out var current) || current!=c)
+                {
+                    wait.Resume();
+                    pauses.RemoveAt(i);
+                    continue;
+                }
+                wait.Step();
+            }
+        }
+
         internal void Clear()
         {
-            foreach(var path in pinned.Values)if(path)path.canMove=true;
-            pinned.Clear();
+            foreach(var wait in pauses)wait.Resume();
+            pauses.Clear();
             pace.Clear();
             ReleaseAnimals();
             foreach(var c in hidden) if(c)c.gameObject.SetActive(true);
@@ -82,13 +97,18 @@ namespace LlamaCoop
 
         internal void Refresh()
         {
-            if(Time.unscaledTime<refreshAt)return;
+            bool refresh=Time.unscaledTime>=refreshAt;
+            if(refresh || Townsfolk.arrived)
+            {
+                Townsfolk.arrived=false;
+                Townsfolk.present.RemoveAll(c=>!c);
+                foreach(var c in Townsfolk.present)
+                    if(c.info && c.gameObject.activeInHierarchy)characters[c.info.id]=c;
+            }
+
+            if(!refresh)return;
             refreshAt=Time.unscaledTime+1;
             if(!manager)manager=UnityEngine.Object.FindFirstObjectByType<CharacterManager>();
-
-            Townsfolk.present.RemoveAll(c=>!c);
-            foreach(var c in Townsfolk.present)
-                if(c.info && c.gameObject.activeInHierarchy)characters[c.info.id]=c;
             animals.Clear();
             var spawned=SceneLookup.One<AnimalList>()?.list;
             if(spawned==null)return;
@@ -119,10 +139,12 @@ namespace LlamaCoop
     [HarmonyPatch(typeof(GenericCharacter),"OnEnable")]
     static class Townsfolk
     {
+        internal static bool arrived;
         internal static readonly List<GenericCharacter> present=new List<GenericCharacter>();
         static void Postfix(GenericCharacter __instance)
         {
             if(!present.Contains(__instance))present.Add(__instance);
+            arrived=true;
         }
     }
 }

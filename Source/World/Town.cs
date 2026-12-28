@@ -9,6 +9,7 @@ namespace LlamaCoop
     {
         // Near the goal, let the walk finish locally. Stopping early skips the arrival animation.
         internal const float arriving=.5f;
+        internal const float nearbySquared=8*8;
         internal const float roundedArrival=arriving+.02f;
         public float toX,toY;
         public bool moving,roaming;
@@ -144,6 +145,8 @@ namespace LlamaCoop
                 if(!obj || !obj.activeInHierarchy)continue;
                 var c=obj.GetComponent<GenericCharacter>();
                 if(!c)continue;
+                // The next step can arrive before Enforce lets go of the path.
+                local.SetHold(c,null);
                 local.pace.Forget(c);
                 if(!c.info || c.info.m.follow || c.conversation || c.onStairs)continue;
                 if(child!=(c.info is ChildrenInfo))continue;
@@ -165,13 +168,13 @@ namespace LlamaCoop
                     {
                         path.destination=dest;
                         if(!path.enabled)c.SetWakeUpTrue(false);
-                        if(path.isActiveAndEnabled && gap<64)path.SearchPath();
+                        if(path.isActiveAndEnabled && gap<TownSpot.nearbySquared)path.SearchPath();
                     }
                 }
                 if(!p.moving && path && path.isActiveAndEnabled && !c.stop && !arrived)
                     c.SetWakeUpFalse();
                 if(gap<.25f)continue;
-                if(p.moving && gap<64 && path && path.isActiveAndEnabled && path.canMove &&
+                if(p.moving && gap<TownSpot.nearbySquared && path && path.isActiveAndEnabled && path.canMove &&
                     !path.reachedEndOfPath && Street.Contains(position)==Street.Contains(target))
                 {
                     local.pace.Match(c,path,target-position,Now);

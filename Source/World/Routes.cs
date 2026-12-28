@@ -12,6 +12,7 @@ namespace LlamaCoop
         public float x,y;
         public string area,by;
         public bool walking,stopped;
+        public Direction? facing;
         [Newtonsoft.Json.JsonIgnore] internal float expires;
     }
 
@@ -43,6 +44,7 @@ namespace LlamaCoop
                 if(d.by!=null)d.minutes+=Math.Max(0,minute-d.start);
                 d.by=null;
                 d.walking=d.stopped=false;
+                d.facing=null;
             }
         }
         internal void Read(string data)
@@ -94,15 +96,16 @@ namespace LlamaCoop
                     if(current.by==who && current.walking)
                     {
                         current.expires=Time.realtimeSinceStartup+5;
-                        if(current.stopped!=p.stopped || p.stopped &&
+                        if(current.stopped!=p.stopped || current.facing!=p.facing || p.stopped &&
                             (Math.Abs(current.x-p.x)>.05f || Math.Abs(current.y-p.y)>.05f))dirty=true;
                         current.stopped=p.stopped;
+                        current.facing=p.facing;
                         current.x=p.x;
                         current.y=p.y;
                     }
                     continue;
                 }
-                changes[p.id]=new Delay{id=p.id,by=who,area=area,x=p.x,y=p.y,walking=true,stopped=p.stopped,
+                changes[p.id]=new Delay{id=p.id,by=who,area=area,x=p.x,y=p.y,walking=true,stopped=p.stopped,facing=p.facing,
                     day=clock.days,minutes=Offset(p.id,clock),start=(int)(clock.time/60),expires=Time.realtimeSinceStartup+5};
                 dirty=true;
             }
@@ -113,6 +116,7 @@ namespace LlamaCoop
             d.minutes=Offset(d.id,clock);
             d.by=null;
             d.walking=d.stopped=false;
+            d.facing=null;
             reconcile.Add(d.id);
         }
         internal bool Release(string who,CurTime clock,bool all=true)
@@ -161,7 +165,7 @@ namespace LlamaCoop
                 if(!c)continue;
                 bool held=Stop(entry.Key,out var hold);
                 bool pin=held && hold.area==area && (!hold.walking || hold.stopped && !owner);
-                local.Pin(c,pin,hold);
+                local.SetHold(c,pin ? hold : null);
                 if(!held)
                 {
                     if(local.hidden.Contains(c) && local.manager)

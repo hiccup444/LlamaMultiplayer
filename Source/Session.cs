@@ -472,7 +472,7 @@ namespace LlamaCoop
                 Appearance();
             }
             if (simulation != Me || leaders.Count != 0) local.Align(View.Here(hero.transform.position), Now);
-            local.pace.Walk(Now);
+            local.WalkTown(Now);
             geese.Move();
             avatars.Draw(this);
             visitingKids.Draw(avatars);
