@@ -40,7 +40,11 @@ namespace LlamaCoop
         internal bool open => surface;
         internal CoopMenu(Plugin plugin){this.plugin=plugin;WishUponALlama.Localization.Loc.OnLocaleChanged+=Retitle;}
 
-        internal void Close()=>WishUponALlama.Localization.Loc.OnLocaleChanged-=Retitle;
+        internal void Close()
+        {
+            WishUponALlama.Localization.Loc.OnLocaleChanged-=Retitle;
+            ClearPause();
+        }
 
         static RectTransform Box(Transform parent,string name,float w,float h,float y=0)
         {
@@ -220,6 +224,7 @@ namespace LlamaCoop
             Begin(heading);
             if(s.running)
             {
+                if(s.Hosting && s.paused)Option("Resume",()=>{s.Pause(false);Hide();});
                 if(s.meetup.caller!=null && s.meetup.calledUntil>s.Now && s.people.TryGetValue(s.meetup.caller,out var farmer))
                 {
                     var id=s.meetup.caller;
@@ -240,11 +245,8 @@ namespace LlamaCoop
                         Manage();
                     });
                 }
-                if(s.Hosting)
-                {
-                    string pause=s.Offline?"Pause":"Pause for everyone";
-                    Option(s.paused?"Resume":pause,()=>{s.Pause(!s.paused);Hide();});
-                }
+                if(s.Hosting && !s.paused)
+                    Option(s.Offline?"Pause":"Pause for everyone",()=>{s.Pause(true);Hide();});
                 if(!s.Offline)Option("Chat",()=>{Hide();OpenChat();});
                 Option("Money history",AskPayments);
                 Option("Save farm"+s.receipts.Age,()=>{Hide();s.receipts.RequestSave();});
@@ -516,15 +518,17 @@ namespace LlamaCoop
             if (note == null)
             {
                 UnityEngine.Object.Destroy(toast.canvas.gameObject);
+                toast = null;
                 return;
             }
-            if (toast.text == note && noteSize == toast.fontSizeMax && noteAboveMenu == open) return;
+            var panel = (RectTransform)toast.transform.parent;
+            float x = open && session?.paused == true ? (pauseWidth + pauseGap) / 2 : 0;
+            if (toast.text == note && noteSize == toast.fontSizeMax && noteAboveMenu == open && panel.anchoredPosition.x == x) return;
             noteAboveMenu = open;
 
             noteSize = toast.fontSizeMax;
             toast.text = note;
             const float shortest = 55, padding = 22;
-            var panel = (RectTransform)toast.transform.parent;
             float width = 580;
             float height = Mathf.Max(shortest, toast.GetPreferredValues(note, width - padding, 0).y + padding);
             if (height > noticeHeight)
@@ -533,7 +537,8 @@ namespace LlamaCoop
                 height = Mathf.Clamp(toast.GetPreferredValues(note, width - padding, 0).y + padding, shortest, noticeHeight);
             }
             // Leave the date and health bar visible while you're outside the menu.
-            panel.anchoredPosition = new Vector2(0, (open ? 350 : 248) - height / 2);
+            float y = x > 0 ? pauseTop : (open ? 350 : 248) - height / 2;
+            panel.anchoredPosition = new Vector2(x, y);
             panel.sizeDelta = new Vector2(width, height);
             toast.rectTransform.sizeDelta = new Vector2(width - padding, height);
         }

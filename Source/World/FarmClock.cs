@@ -128,8 +128,15 @@ namespace LlamaCoop
             if (clock) clock.RefreshClockText();
         }
 
+        bool pauseOnArrival;
         internal void Pause(bool state)
         {
+            // The loading screen needs game time to bring the farmer in.
+            if (!running)
+            {
+                pauseOnArrival = state;
+                return;
+            }
             if (paused == state) return;
             if (state) pausedAt = Now;
             else

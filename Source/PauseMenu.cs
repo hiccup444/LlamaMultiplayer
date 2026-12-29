@@ -94,9 +94,9 @@ namespace LlamaCoop
         internal const string pauseButton="Multiplayer";
         TMP_Text titleText,pauseText;
 
-        // These two stay on the screen when someone picks another language.
         void Retitle()
         {
+            ClearPause();
             foreach(var text in new[]{titleText,pauseText})if(text)text.text=Language.Say(pauseButton);
         }
 

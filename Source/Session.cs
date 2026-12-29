@@ -286,6 +286,7 @@ namespace LlamaCoop
                 farm.delays = routes.Snapshot();
                 Store();
             }
+            if (pauseOnArrival) Pause(true);
             nextSave = Now + autosaveSeconds;
             if (!Hosting && plugin.rejoin.Waiting) { plugin.rejoin.Joined(); return; }
             var welcome = farm?.recovered == null ? "Connected to " + people[link.Owner].name + "'s farm." :

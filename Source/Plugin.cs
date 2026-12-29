@@ -119,6 +119,7 @@ namespace LlamaCoop
                 rejoin.Tick();
                 ui.Tick();
                 Current?.Update();
+                ui.PauseNotice(Current);
                 if(Current!=null && Current.running && !Current.InBed && !Current.WaitingForMorning && !ui.open && Pressed(drop.Value)) Current.Drop(1);
                 if(quitting)KeepPlaying();
                 bool retrying=saves.failing;

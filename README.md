@@ -35,7 +35,7 @@ You share the farm, animals, money and story. Everyone has their own inventory, 
 - Select an item in your inventory, choose **Drop** and pick a quantity. Anyone with room in their bag can pick it up by walking over it.
 - One person can use a chest at a time. If it's open, you'll see who's using it.
 - Feeding and petting count toward the same daily limits for everyone. If you leave while leading or riding an animal, it goes home.
-- When you're online, the clock runs while your menus are open. The host can pause for everyone.
+- When you're online, the clock runs while your menus are open. The host can press **F7** or **Select** and choose **Pause for everyone**. To keep playing, open the same menu and choose **Resume**.
 - Use your bed to end the day. Everyone gets their own summary. Choose **Next Day** when you're done. The host can move on after 30 seconds if someone's still on that screen.
 
 ![Clover drops a carrot for Maple](media/sharing.gif)
