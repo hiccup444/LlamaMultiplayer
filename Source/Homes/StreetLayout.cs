@@ -57,7 +57,7 @@ namespace LlamaCoop
             return go;
         }
 
-        // Keep the house's outline. We supply the door.
+        // Copy the walls, skip the original door trigger.
         static void Facade(int i,Vector2 foot)
         {
             var go=Put(Art(houses[i]),foot);
@@ -267,7 +267,7 @@ namespace LlamaCoop
             return map;
         }
 
-        // Two batched layers instead of a GameObject for every square.
+        // Use two tilemaps to avoid a GameObject per square.
         static void Pave(Texture2D grass,Random rng)
         {
             var baseMap=Part("Ground",bounds.min).AddComponent<Grid>();

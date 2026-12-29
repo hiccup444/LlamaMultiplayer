@@ -146,8 +146,8 @@ namespace LlamaCoop
         readonly float opened = Time.realtimeSinceStartup;
         Visit priorVisit;
         float waitForDisk;
-        string greeting; // the same for every try at joining once
-        internal bool visiting; // joining someone, even before Steam says who
+        string greeting; // retries use the same hello id
+        internal bool visiting; // set before Steam sends the lobby owner
 
         internal void Join()
         {
@@ -168,7 +168,6 @@ namespace LlamaCoop
             try { link.Send(link.Owner, Wire.Pack(hello), true); }
             catch (InvalidOperationException)
             {
-                // close the old Steam connection before trying again
                 link.Close(link.Owner);
                 pulse = Now + 1;
             }
@@ -273,7 +272,7 @@ namespace LlamaCoop
             InitFamily();
             if (missedMorning) NewDay();
             if (adoptions != null) ShowAdoptions(adoptions);
-            // Town checks this before the guest's flags kick in.
+            // Town checks for repairs before the guest has the farm's flags.
             if (!Hosting && !timeline)
             {
                 var scenes = SceneLookup.One<TimelineController>();

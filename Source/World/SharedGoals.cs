@@ -22,7 +22,7 @@ namespace LlamaCoop
             QuestController.HiddenPrizesFound(flags)>=QuestController.HiddenPrizes.Length &&
             jobs.curQuests.Any(q=>q!=null && q.id==QuestController.HiddenPrizesQuestId && !q.completed);
 
-        // The game checks for the last repair or prize on the PC that got it. When two people finish at once, neither sees it.
+        // Two farmers can finish the last tasks before either sees the full set.
         void CheckGoals()
         {
             if(checkGoals==0 || Now<checkGoals || pending || paused || SceneTransition.transitionInProgress)return;

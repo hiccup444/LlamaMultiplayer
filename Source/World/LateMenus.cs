@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace LlamaCoop
 {
-    // The farm's clock doesn't stop for one person's menu, and the day report can't open over it.
+    // The day report can't open over a personal menu.
     internal sealed partial class Session
     {
         const float menuWait=30; // seconds, for a chat or a small game that Escape can't close
@@ -15,7 +15,7 @@ namespace LlamaCoop
 
         bool InSmallGame => !Watching && (area=="Mini" || area?.StartsWith("Mini#",StringComparison.Ordinal)==true);
 
-        // Close it the way the player would, so chests and carts put everything back.
+        // Chests and carts put items back on Escape.
         bool ClosingMenus()
         {
             var menu=GameMenu;
@@ -34,7 +34,7 @@ namespace LlamaCoop
             return menu.open;
         }
 
-        // The report pays the day's reputation, so it still has to be worked out when there's no room to show it.
+        // The report pays reputation even when there's no room to show it.
         void PayQuietly()
         {
             var panel=clock && clock.DayUpdater?clock.DayUpdater.GetComponent<DayUpdater>():null;
@@ -49,7 +49,7 @@ namespace LlamaCoop
         }
     }
 
-    // Every screen in the game closes on Escape. Unity won't say who's listening, so keep a list.
+    // InputProvider doesn't expose its Escape listeners.
     static class EscapeKey
     {
         internal static readonly List<Action<InputAction.CallbackContext>> listeners=new List<Action<InputAction.CallbackContext>>();

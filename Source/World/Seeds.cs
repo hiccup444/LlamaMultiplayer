@@ -64,8 +64,7 @@ namespace LlamaCoop
         }
     }
 
-    // Forest generation yields between the trees and the geese. Don't leave
-    // Unity's random stream pointing at the maze for the rest of the frame.
+    // Maze generation yields between steps. Restore Unity's random state after each one.
     [HarmonyPatch]
     static class ForestRolls
     {

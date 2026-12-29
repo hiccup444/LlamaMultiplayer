@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // The game stops everything behind an open menu. Let someone else move the animals and townspeople meanwhile.
+    // An open menu can stop the animals and NPCs for everyone in the area.
     internal sealed partial class Session
     {
         const float shortMenu=1; // seconds

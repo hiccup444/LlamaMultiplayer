@@ -49,7 +49,7 @@ namespace LlamaCoop
         }
     }
 
-    // The game adds missing tasks whenever an area loads. The host's PC does it for everyone.
+    // Every area load tries to add missing tasks. Let the host do it once.
     [HarmonyPatch]
     static class DailyQuests
     {

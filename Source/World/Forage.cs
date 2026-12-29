@@ -14,8 +14,7 @@ namespace LlamaCoop
         public float x,y;
     }
 
-    // Flowers, rocks and trash lying around outside. The host keeps the list for each area,
-    // whoever runs the area rolls new ones, and picking one up asks the host first.
+    // The player running the area rolls the spawns. The host tracks pickups.
     // Butterflies stay separate because everyone chases their own.
     internal sealed class Forage
     {
@@ -161,7 +160,7 @@ namespace LlamaCoop
             var roll=Wire.Read<Dictionary<string,Find>>(m.data);
             if(m.count==1)
             {
-                // We may have asked twice. Keep the first list that made it back.
+                // Two rolls can come back for the same area.
                 if(place.roller==null)return;
                 if(place.rolled)
                 {
@@ -196,7 +195,6 @@ namespace LlamaCoop
             if (session.noManure && f.item == manure) return false;
             var item=Known(f.item);
             if(!item)return false;
-            // A square only has room for one tile.
             return item.prefabType!=ItemPrefabType.Tile || !finds.Values.Any(o=>
                 TilePlacementController.ToTilemapPos(new Vector2(o.x,o.y))==TilePlacementController.ToTilemapPos(new Vector2(f.x,f.y)) &&
                 Known(o.item).prefabType==ItemPrefabType.Tile);
@@ -253,7 +251,7 @@ namespace LlamaCoop
             if(Remember(id,item,at,go,tiles))fresh[id]=new Find{item=item.Id,x=at.x,y=at.y};
         }
 
-        // Returns true when the game should go ahead by itself.
+        // Return true for a vanilla pickup.
         bool Take(string id)
         {
             if(id==null)return true;
@@ -264,7 +262,7 @@ namespace LlamaCoop
             return false;
         }
 
-        // The item goes into the bag the host keeps, so a lost connection can't lose it or copy it.
+        // Add it on the host so a disconnect can't lose or duplicate the pickup.
         internal string Give(string who,Parcel m,Parcel answer)
         {
             const string failed="Couldn't pick that up.";
@@ -356,7 +354,7 @@ namespace LlamaCoop
             var old=Wire.Read<string[]>(m.data);
             if(!session.Runs(who,m.area,m.epoch))
             {
-                // Someone else runs the area by now, and may have kept these. They're already gone on the sender's screen.
+                // The new area owner may have kept pickups the last one cleared.
                 var kept=place.finds.Where(f=>old.Contains(f.Key)).ToDictionary(f=>f.Key,f=>f.Value);
                 if(kept.Count>0)session.Tell(who,new Parcel{op="found",area=m.area,data=Wire.Json(kept)});
                 return;

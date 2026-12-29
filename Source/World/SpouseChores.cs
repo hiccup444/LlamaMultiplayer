@@ -2,7 +2,7 @@ using HarmonyLib;
 
 namespace LlamaCoop
 {
-    // Any farmer's spouse can do the morning chores. They only need doing once, however many people are married.
+    // Run the morning chores once even if several farmers have spouses.
     [HarmonyPatch(typeof(TimeController),"SpouseChores")]
     static class SpouseChores
     {

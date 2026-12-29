@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // The game asks, then charges on yes without checking whether another player paid in the meantime.
+    // Another farmer can pay while the confirmation is open.
     static class PaidOnce
     {
         static readonly FieldInfo shared=AccessTools.Field(typeof(CustomMonoBehaviour),"gameWideStatuses");
@@ -143,7 +143,7 @@ namespace LlamaCoop
             }
         }
 
-        // Selling an animal that's expecting loses the litter, so the question has to say so. Someone can also heal it or make it younger.
+        // Pregnancy changes the warning. Age and health can change the price.
         internal static bool StillAsked(global::Animal animal,bool expecting,int price)
         {
             var s=Plugin.Current;
@@ -175,7 +175,7 @@ namespace LlamaCoop
             }
         }
 
-        // Each animal gets one bath, dance and apple game a day. Someone else can finish theirs while we're still playing.
+        // Daily minigame limits apply to the animal, even with another player.
         [HarmonyPatch]
         static class AnimalGames
         {

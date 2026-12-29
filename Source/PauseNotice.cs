@@ -19,7 +19,7 @@ namespace LlamaCoop
 
         internal void PauseNotice(Session s)
         {
-            // Offline menus can stop the clock without anyone choosing Pause.
+            // Opening a menu offline stops the clock too.
             if (s?.paused != true || !s.running || s.disconnected || !font)
             {
                 ClearPause();
@@ -31,7 +31,7 @@ namespace LlamaCoop
             if (!pauseScreen || smallPause != small) DrawPause(s.Hosting, small);
             if (!small) return;
 
-            // A save warning and the pause label share the space above F7.
+            // Notices share the row above the co-op menu.
             var notice = open && toast ? (RectTransform)toast.transform.parent : null;
             float left = notice ? -(notice.sizeDelta.x + pauseGap) / 2 : 0;
             if (pauseCard.anchoredPosition.x != left) pauseCard.anchoredPosition = new Vector2(left, pauseTop);

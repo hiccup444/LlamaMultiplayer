@@ -42,7 +42,7 @@ namespace LlamaCoop
 
     internal sealed partial class Session
     {
-        // The clock already has them elsewhere, but they're still walking to the door for everyone who was here.
+        // The schedule can put an NPC in the next area while they're still walking out.
         GameObject WalkingOut(CharacterInfo info,TownSpot p)
         {
             var at=new Vector2(p.x,p.y);
@@ -50,7 +50,6 @@ namespace LlamaCoop
             Schedule.leaving=(info.id,at);
             try {local.manager.ReconcileActor(info);}
             finally {Schedule.leaving=null;}
-            // Now they notice they should be gone and head for the door.
             local.manager.ReconcileActor(info);
             return local.manager.GetCharacterGameObject(info.id);
         }

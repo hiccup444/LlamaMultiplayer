@@ -170,7 +170,7 @@ namespace LlamaCoop
                         if(b>0)label+=" | "+Saves.Label(b,written);
                         void Open()
                         {
-                            // The last farm may have still been saving, and that moves the backups along.
+                            // Finishing the last save can rotate the backups while this list is open.
                             if(b>0 && plugin.saves.Written(id,b)!=written)Farms(backup);
                             else plugin.Host(id,-1,b);
                         }
@@ -536,7 +536,7 @@ namespace LlamaCoop
                 width = 800;
                 height = Mathf.Clamp(toast.GetPreferredValues(note, width - padding, 0).y + padding, shortest, noticeHeight);
             }
-            // Leave the date and health bar visible while you're outside the menu.
+            // 248 clears the date and health bar.
             float y = x > 0 ? pauseTop : (open ? 350 : 248) - height / 2;
             panel.anchoredPosition = new Vector2(x, y);
             panel.sizeDelta = new Vector2(width, height);

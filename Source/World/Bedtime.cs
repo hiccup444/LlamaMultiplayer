@@ -71,7 +71,7 @@ namespace LlamaCoop
         const float longestScene=120; // seconds
         float heldSince;
 
-        // Let people finish a scene before the day ends. A small game can't change days, so it always waits.
+        // Cutscenes have a timeout. The host's minigame can't cross midnight.
         internal bool HoldMidnight(TimeController time)
         {
             if(time.time+Time.unscaledDeltaTime*time.timeScale<lastSecond){heldSince=0;return false;}

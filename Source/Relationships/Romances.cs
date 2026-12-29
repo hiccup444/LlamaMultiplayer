@@ -7,7 +7,6 @@ namespace LlamaCoop
 {
     internal sealed partial class Farm
     {
-        // What a townsperson's page says about the farmers, by who they are.
         internal Dictionary<int,string> Romances()
         {
             var lines=new Dictionary<int,string>();

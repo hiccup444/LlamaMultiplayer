@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Breeds only get discovered. Two people can each find one, or both find the same one.
+    // Discovered breeds can only be added.
     static class BreedEdits
     {
         const string list="breedArray";
@@ -48,7 +48,7 @@ namespace LlamaCoop
         // The game saves each breed twice, and trusts the second copy when an area loads.
         internal static void Load(AnimalBreed breeds,string json)
         {
-            // Loading writes over the breeds that are already there, and one just registered shares its colors with a live animal.
+            // A new breed can still share its colors with the animal.
             breeds.breedDictionary=new AnimalBreed.DictionaryOfBreed();
             breeds.breedArray=Array.Empty<AnimalBreed.Breed>();
             JsonUtility.FromJsonOverwrite(json,breeds);

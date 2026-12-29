@@ -83,7 +83,7 @@ namespace LlamaCoop
 
         int lastNumber=new Random().Next(ushort.MaxValue);
 
-        // Movement uses these in place of Steam IDs. Everyone who joins gets a new one, so nobody's late packets can move someone else.
+        // A new number on rejoin keeps late steps with the old connection.
         int NextNumber() => lastNumber=lastNumber%ushort.MaxValue+1;
 
         internal string Numbered(int number)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Unity checks every component in the scene for each search. On a full farm that takes several milliseconds.
+    // Scene searches take several milliseconds on a full farm.
     static class SceneLookup
     {
         static readonly Dictionary<System.Type,Component> found=new Dictionary<System.Type,Component>();

@@ -121,7 +121,7 @@ namespace LlamaCoop
             else
             {
                 if (!menuSpeed.HasValue) return;
-                // Settings may already have paused the game before F7.
+                // Settings may have already set timeScale to zero.
                 if (!paused) Time.timeScale = menuSpeed.Value;
                 menuSpeed = null;
             }
@@ -131,7 +131,7 @@ namespace LlamaCoop
         bool pauseOnArrival;
         internal void Pause(bool state)
         {
-            // The loading screen needs game time to bring the farmer in.
+            // The farmer can't finish loading at zero speed.
             if (!running)
             {
                 pauseOnArrival = state;

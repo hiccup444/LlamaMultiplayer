@@ -115,7 +115,7 @@ namespace LlamaCoop
             if(!edits)whole[row]=revision;
         }
 
-        // Whether someone at this revision was sent every later change as edits.
+        // Older guests need a full row if any update skipped the edits.
         internal bool OnlyEdits(int row,long since) => since>=(whole.TryGetValue(row,out long last)?last:0);
 
         internal string Row(Farmer farmer,int index)

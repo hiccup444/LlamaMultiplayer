@@ -5,7 +5,6 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // Two people can be working on the same planter, or different animals.
     internal static class EntryEdits
     {
         static bool IsHerd(int row) => Herd.Tracks(row) || row==Native.townPets || row==Native.pastAnimals ||
@@ -58,7 +57,7 @@ namespace LlamaCoop
             return edits.Count==0?null:Native.Compact(edits);
         }
 
-        // Slots are indivisible. Clearing a plant shouldn't clear its replacement.
+        // Clearing a slot shouldn't remove a new plant.
         internal static bool Merge(int row,JObject current,JObject before,JObject after)
         {
             foreach(var field in after.Properties())
@@ -91,14 +90,13 @@ namespace LlamaCoop
             row==Native.boxes && entry["slots"].All(slot=>string.IsNullOrEmpty((string)slot["seedId"])) ||
             row==Native.items && (int?)entry["pickableItemState"]==0 && (int?)entry["lastPickedDay"]==0;
 
-        // Whether some of these records were made on another PC first.
         internal static bool MadeTwice(int row,string snapshot,string changes)
         {
             var entries=Entries(JObject.Parse(Native.Portable(snapshot)),row);
             return JObject.Parse(changes).Properties().Any(e=>e.Value[0].Type==JTokenType.Null && entries.ContainsKey(e.Name));
         }
 
-        // Loading a farm makes records for new furniture. Leave out the ones the host doesn't have, so they still get sent.
+        // Furniture loaded here can add rows the host hasn't seen yet.
         internal static string Without(int row,string loaded,string received)
         {
             var known=Entries(JObject.Parse(received),row);
@@ -145,8 +143,8 @@ namespace LlamaCoop
                 }
                 else if(first.Type==JTokenType.Null)
                 {
-                    // Two players opening an empty chest, seeing a new planter or walking up to the same furniture both create its record.
-                    // Someone may have used it already, or it may have rained on one of them.
+                    // Two players can create records for the same empty chest or planter.
+                    // Rain can water one copy before the other loads.
                     if(row==Native.boxes?!Untouched(row,next):!JToken.DeepEquals(live,next) || !Untouched(row,next))return null;
                 }
                 else if(!Merge(row,(JObject)live,(JObject)first,(JObject)next))return null;

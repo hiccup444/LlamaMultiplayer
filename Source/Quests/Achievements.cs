@@ -12,13 +12,13 @@ namespace LlamaCoop
         static IEnumerable<string> Unlocked(Farmer farmer) => farmer.personal.TryGetValue(Native.awards,out var json) ?
             JObject.Parse(json)["unlocked"].Select(a=>(string)a["id"]).Where(id=>!string.IsNullOrEmpty(id)) : Enumerable.Empty<string>();
 
-        // Whatever somebody already has was paid for when they got it.
+        // Existing achievements have already paid out.
         internal void CountAwards()
         {
             if(paidAwards==null)paidAwards=new HashSet<string>(players.Values.SelectMany(Unlocked));
         }
 
-        // The achievements the farm hasn't been paid for, and who got each one first.
+        // Keep the first farmer to earn each unpaid achievement.
         internal Dictionary<string,string> UnpaidAwards()
         {
             var owed=new Dictionary<string,string>();
@@ -33,7 +33,7 @@ namespace LlamaCoop
     {
         internal bool awardsChanged=true;
 
-        // Everyone gets the achievement and its reputation. The money goes to the farm once, as it does alone.
+        // Reputation is per player. Only pay the farm once.
         void PayAwards()
         {
             if(!awardsChanged || pending || SceneTransition.transitionInProgress)return;

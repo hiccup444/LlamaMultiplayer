@@ -3,8 +3,7 @@ using HarmonyLib;
 
 namespace LlamaCoop
 {
-    // Tips and one-time chats that each farmer should see. The host keeps the game's own flag and a guest
-    // gets "flag@guest" beside it. A guest with no entry hasn't seen it yet.
+    // For one-time prompts the host uses the original flag and guests use flag@guest.
     // Movement and map tutorials stay shared since the game's guide lists them for everyone.
     static class FirstTimes
     {

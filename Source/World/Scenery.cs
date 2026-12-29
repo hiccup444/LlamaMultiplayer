@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Repairs, cobwebs, wild bushes, hidden items and barn doors while someone else is standing there.
     static class Scenery
     {
         static void Toggle(GameObject go,bool visible)

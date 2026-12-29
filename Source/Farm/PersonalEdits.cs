@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // Energy, daily counters and the like, when the host sends back an older version of someone's own row.
+    // Keep changes made while an older copy of the farmer was on the way.
     static class PersonalEdits
     {
         internal static string Changes(int row,string before,string after)
@@ -25,7 +25,7 @@ namespace LlamaCoop
             return Native.Compact(data);
         }
 
-        // Numbers that count something. The rest are ids, dates and choices.
+        // Other numbers can be ids or dates. Only add the counters.
         static bool Counts(string field) => field.StartsWith("daily",StringComparison.Ordinal) || field.StartsWith("total",StringComparison.Ordinal) ||
             field=="reputation" || field=="earnedMoney" || field=="energy" || field=="initialValue" || field=="RunTimeValue";
 

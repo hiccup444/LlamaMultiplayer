@@ -2,7 +2,7 @@ using HarmonyLib;
 
 namespace LlamaCoop
 {
-    // Each farmer's meeting counts their own friends. Once anyone's vote passes, a later one can't fail it.
+    // Each vote counts that farmer's friends. A later vote can't undo a win.
     static class TownMeeting
     {
         static readonly System.Reflection.MethodInfo enable=AccessTools.Method(typeof(TimelineController),"SelectivelyEnableActiveTriggers");

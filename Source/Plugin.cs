@@ -47,7 +47,7 @@ namespace LlamaCoop
         internal bool background;
         internal bool Creating => creator;
         float opened;
-        // KeyboardShortcut.IsDown says no while any other key is held, like the ones for walking.
+        // KeyboardShortcut.IsDown misses shortcuts while walking.
         internal static bool Pressed(KeyboardShortcut keys)
         {
             if (Keyboard.current == null || keys.MainKey == KeyCode.None) return false;
@@ -61,7 +61,6 @@ namespace LlamaCoop
         internal void Warn(string text,Exception e) => Logger.LogWarning(text+": "+e);
         const float noteTime=4,lettersPerSecond=30;
         internal void Note(string text){ui?.AddLine(text,false);notice=text;until=Time.unscaledTime+Mathf.Max(noteTime,text.Length/lettersPerSecond);Logger.LogInfo(text);}
-        // "lost" means joining again could work.
         internal void Fail(string reason,bool lost=false)
         {
             if(error==null)canRejoin=lost;
@@ -263,7 +262,7 @@ namespace LlamaCoop
             ui.Hide();
             if(creator)
             {
-                // Finishing a farmer for a farm that's gone would start one nobody saves.
+                // The host can close the farm during character creation.
                 if(menu)menu.birthModal.SetActive(false);
                 ui.TitleInput(true);
             }

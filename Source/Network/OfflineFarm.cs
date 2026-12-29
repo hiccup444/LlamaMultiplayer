@@ -2,7 +2,7 @@ using System;
 
 namespace LlamaCoop
 {
-    // It's still the host's farm. We just never open a lobby for it.
+    // Load the same farm without opening a Steam lobby.
     internal sealed class OfflineFarm : ILink
     {
         public string Me { get; }

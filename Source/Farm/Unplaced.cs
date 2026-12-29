@@ -6,8 +6,8 @@ namespace LlamaCoop
 {
     internal sealed partial class Session
     {
-        // What we placed or picked up while the host was busy may not fit anymore, like a chair on ground that's taken now.
-        // Put just those pieces back. Returns false if something else doesn't fit.
+        // A spot can be taken while we wait for the host's reply.
+        // Undo just the furniture moves that no longer fit.
         bool PutPiecesBack(Parcel m)
         {
             Dictionary<int,JArray> layouts=null;
@@ -48,7 +48,7 @@ namespace LlamaCoop
                     (layouts??=new Dictionary<int,JArray>()).Add(row.Key,JArray.Parse(extra));
                     clash|=!fits;
                 }
-                // Someone may have sold an animal we just petted. That isn't worth taking anything back, unless it got something from the bag.
+                // Petting can race a sale. We only need to roll it back if the bag changed.
                 else if(!fits && (m.name!=null || !Herd.Tracks(row.Key) || native.last[Native.bag]!=native.Capture(Native.bag)))return false;
             }
             if(layouts==null || !clash && !refused)return true;
@@ -101,7 +101,7 @@ namespace LlamaCoop
             return true;
         }
 
-        // We got our whole bag back from the host, who still counts the ingredients until the food is done.
+        // The host's copy of our bag still includes the ingredients.
         void KeepCooking()
         {
             string bag=native.last[Native.bag],left=Cooking.Without(bag);
@@ -138,7 +138,7 @@ namespace LlamaCoop
         // Chopping a tree doesn't put it in the bag.
         static IEnumerable<JToken> Taken(int row,JToken edit) => Only(edit[1],edit[2]).Where(p=>row!=Native.fixtures || (string)p["itemInstanceId"]!="");
 
-        // Taking a chair and putting it down somewhere else is one move, and has to stay or go as one.
+        // Picking up and placing the same chair counts as one move.
         internal List<List<(int row,JToken edit)>> Moves(Dictionary<int,JArray> layouts)
         {
             var edits=layouts.SelectMany(r=>r.Value.Select(e=>(row:r.Key,edit:e))).ToList();
@@ -213,7 +213,6 @@ namespace LlamaCoop
             }
         }
 
-        // Whether this places something the bag never had.
         internal bool Short(string bag,JToken edit)
         {
             foreach(var piece in Only(edit[2],edit[1]))

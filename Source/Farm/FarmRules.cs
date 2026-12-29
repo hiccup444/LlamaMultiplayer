@@ -4,7 +4,7 @@ using HarmonyLib;
 
 namespace LlamaCoop
 {
-    // The game keeps these with each save slot on this PC. A co-op farm carries its own, and guests play by them.
+    // The game keeps these per slot. Co-op reuses one slot for every farm.
     [HarmonyPatch]
     static class FarmRules
     {
@@ -18,7 +18,7 @@ namespace LlamaCoop
             return rules;
         }
 
-        // The game reloads its settings after we pick the farm. All farms use the same temporary slot.
+        // The game loads settings again after we pick a farm.
         static readonly Dictionary<string,string> keys=names.ToDictionary(name=>name+"."+Native.slot);
 
         static Dictionary<string,string> ForHost(string key,out string name)
@@ -75,7 +75,7 @@ namespace LlamaCoop
             var settings=GameWideSettings.current;
             if(!settings)return;
             int before=MazeFlags;
-            // Everyone builds the same floor from these, so a group keeps the ones it started with.
+            // Keep the same maze settings for the whole group run.
             if(GroupFloor<0)MazeRules(farm.rules);
             economy=settings.economy;
             if(settings.noManure && !noManure)forage.ClearManure();

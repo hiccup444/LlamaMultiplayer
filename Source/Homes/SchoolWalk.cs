@@ -100,7 +100,7 @@ namespace LlamaCoop
                 return false;
             }
 
-            // A lost packet can leave just the end of the walk. Walk there too.
+            // Sometimes only the end of a walk arrives.
             waitingKids.Remove(c);
             var dest=p.moving?new Vector2(p.toX,p.toY):new Vector2(p.x,p.y);
             if(!path.enabled || ((Vector2)path.destination-dest).sqrMagnitude>.01f)
@@ -109,7 +109,7 @@ namespace LlamaCoop
                 c.SetWakeUpTrue(false);
                 if(path.isActiveAndEnabled)path.SearchPath();
             }
-            // Save the catch-up for late arrivals, not a few steps across the park.
+            // Short walks across the park don't need a speed boost.
             return p.moving && path.enabled && gap>64;
         }
 
@@ -129,7 +129,7 @@ namespace LlamaCoop
             if(p.roaming && c.info.m.selectedPath?.walkAround==true)return Wander(p,c,path,arrived,gap);
             if(p.moving && ((Vector2)path.destination-new Vector2(p.toX,p.toY)).sqrMagnitude>.1f)return false;
 
-            // A short walk might finish between updates. Someone already through the door stops sending.
+            // A child who reached the door may have stopped sending steps.
             if(p.moving || arrived)
             {
                 if(waitingKids.Remove(c) && !path.enabled)c.SetWakeUpTrue(false);

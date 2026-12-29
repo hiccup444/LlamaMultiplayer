@@ -5,7 +5,7 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // An answer brings back the bag as it was when the player asked. This adds what they did while they waited.
+    // Keep bag changes made while waiting for the host's reply.
     static class BagEdits
     {
         sealed class Stack
@@ -46,7 +46,6 @@ namespace LlamaCoop
             var edits=new JObject{["items"]=items};
             if(hand.Any(k=>(string)old[k]!=(string)now[k]))
                 foreach(string key in hand)edits[key]=now[key];
-            // A bigger backpack.
             if((int)old[size]!=(int)now[size])edits[size]=now[size];
             return items.Count==0 && edits.Count==1?null:Native.Compact(edits);
         }

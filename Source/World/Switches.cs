@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Lamps and televisions. The game doesn't save these, so they're only shared until the farm closes.
+    // The game doesn't save lamp or TV switches.
     internal sealed class Switches
     {
         const int longestName=100, most=2000;

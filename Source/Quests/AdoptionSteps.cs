@@ -6,7 +6,7 @@ namespace LlamaCoop
 {
     internal sealed partial class Session
     {
-        // What the game hands out at the end of each milestone scene. The first task is the next milestone.
+        // The first task in each reward is the next milestone.
         static readonly (int goal,string[] tasks)[] milestones=
         {
             (5,new[]{"Adopt15","UnlockLlama","UnlockHorse","UnlockPig","UnlockGeese"}),
@@ -18,8 +18,8 @@ namespace LlamaCoop
         };
         const int firstUpgrade=50, secondUpgrade=200; // adoptions
 
-        // The scene is missed if someone disconnects during it, or two adoptions at once skip the exact number.
-        // The game adds Adopt200 by itself on load, so having the next milestone doesn't mean the scene finished.
+        // Two adoptions at once can skip the exact count that starts the scene.
+        // The game adds Adopt200 on load even if the scene never finished.
         bool MissedStep(ObjectRetrievalStatuses flags,out List<string> done,out List<string> next)
         {
             done=new List<string>();

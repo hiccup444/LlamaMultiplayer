@@ -7,7 +7,7 @@ namespace LlamaCoop
     // Buildings keep their id when moved. Trees and grass stay on one square.
     static class MapEdits
     {
-        // How far a new barn is from one already there, in map squares. The game never lets two get this close.
+        // Barn clearance in map squares.
         const float side=7.5f,above=1.5f,below=2;
 
         internal static bool Overlap(float x,float y) => System.Math.Abs(x)<side && y>-below && y<above;
@@ -48,7 +48,7 @@ namespace LlamaCoop
             return records;
         }
 
-        // The game numbers a new barn by how many there are, so two started together share an id.
+        // The next barn id comes from the count. Two builds can pick the same one.
         static string Renumber(Dictionary<string,JToken> records,JToken barn)
         {
             int next=records.Count;

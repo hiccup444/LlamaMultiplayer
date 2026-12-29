@@ -3,8 +3,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // A guest who loses the connection goes back to the title screen and keeps trying the same farm.
-    // Joining gets a clean copy of the farm, so nothing the host already accepted is sent twice.
+    // Rejoining reloads the farm. Replaying purchases could charge someone twice.
     internal sealed class Rejoin
     {
         const float between=5,giveUp=120,settled=30; // seconds
@@ -24,19 +23,18 @@ namespace LlamaCoop
             join=again;
         }
 
-        // The session ended because of the connection, and not because the host wanted it to.
         internal void Lost(string name)
         {
-            // Failing again right after getting back in won't fix itself.
+            // Don't loop if we disconnect again straight away.
             if(join==null || Time.unscaledTime-back<settled)return;
             farm=name;
             waiting=true;
             next=Time.unscaledTime+1;
             until=Time.unscaledTime+giveUp;
-            Application.runInBackground=true; // or it only tries again once they click the window
+            Application.runInBackground=true; // keep trying while the game is in the background
         }
 
-        // A try didn't work. "again" is false when the host said no.
+        // A refusal from the host ends the retries.
         internal void Failed(bool again)
         {
             if(!trying)return;

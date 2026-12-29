@@ -22,7 +22,7 @@ namespace LlamaCoop
         [JsonProperty(DefaultValueHandling=DefaultValueHandling.Ignore)] public bool wet,mailbox;
         [JsonProperty(DefaultValueHandling=DefaultValueHandling.Ignore)] public int seed,run;
         [JsonProperty(DefaultValueHandling=DefaultValueHandling.Ignore)] public float cx,cy;
-        internal float width,height; // only in movement, like the next three lines
+        internal float width,height; // movement only
         internal int person,visit,viewer;
         internal bool walking;
         internal List<TownSpot> spots;
@@ -44,8 +44,8 @@ namespace LlamaCoop
 
     internal static class Wire
     {
-        // The last part changes when two builds of the same version can't talk to each other.
         internal static string Mismatch(string host) => "You need the same game and mod versions. Host: "+host+". You: "+Version+".";
+        // Last number is the wire format.
         internal static string Version => UnityEngine.Application.version+"/"+Plugin.Version+"/38";
         internal const int maxPacketBytes = 500_000;
         internal const int maxUncompressedBytes = 4 * 1024 * 1024;

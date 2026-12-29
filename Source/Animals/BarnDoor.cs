@@ -6,11 +6,11 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // The game copies the whole herd when a barn opens or the bell rings, then puts the copies back one at a time.
-    // Someone may have sold or cared for an animal by then, so these only touch the live ones.
+    // The bell and barn door put old copies back one at a time.
+    // An animal can be sold before its turn.
     static class BarnDoor
     {
-        const int longestGap=5; // seconds between two animals, like the game
+        const int longestGap=5; // seconds between animals, same as vanilla
         static readonly HashSet<int> called=new HashSet<int>();
         static SpawnAnimal caller;
 

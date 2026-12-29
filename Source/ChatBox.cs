@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 namespace LlamaCoop
 {
-    // Chat sits in the corner for a few seconds. Opening it also shows the last notices.
     internal sealed partial class CoopMenu
     {
         struct Line
@@ -114,7 +113,6 @@ namespace LlamaCoop
             shownLines=null;
         }
 
-        // Returns whether the keyboard belongs to the chat right now.
         bool ChatBox(Session s)
         {
             if(s==null || !s.running || s.Offline)
@@ -125,10 +123,11 @@ namespace LlamaCoop
                 return false;
             }
             var keys=Keyboard.current;
+            // Chat keeps the key that closed it for this frame.
             bool wasTyping=Typing;
             if(wasTyping)
             {
-                // The key that opened it would end up in the message.
+                // Wait a frame or the chat shortcut ends up in the message.
                 if(Time.frameCount==typedAt+1)typing.ActivateInputField();
                 bool send=keys?.enterKey.wasPressedThisFrame==true || keys?.numpadEnterKey.wasPressedThisFrame==true;
                 if(send)s.chat.Say(typing.text);
@@ -162,7 +161,7 @@ namespace LlamaCoop
                 shownFont=said.font;
                 const float padding=14,tallest=400;
                 float height=Height();
-                // Long messages wrap. Leave out the oldest ones instead of running off the screen.
+                // One message can take up several lines.
                 while(height>tallest && now.Contains("\n"))
                 {
                     now=now.Substring(now.IndexOf('\n')+1);

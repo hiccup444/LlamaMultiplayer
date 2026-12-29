@@ -122,7 +122,7 @@ namespace LlamaCoop
             if(go)PathGrid.Remove(go);
         }
 
-        // The game only knows how to load every building, so show it a shorter list.
+        // The building loader spawns everything in the list.
         static void Build(BuildingController controller,PlacedBuildings.Mutable state,List<PlacedBuilding> build)
         {
             var all=state.buildings;

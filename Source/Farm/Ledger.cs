@@ -4,10 +4,9 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // One line of the farm's money history.
     internal sealed class Payment
     {
-        public string id,who,item,kind; // who is their name
+        public string id,who,item,kind; // who is the farmer's name
         public float amount;
         public int day,minute,count;
         internal Payment Freeze()=>(Payment)MemberwiseClone();
@@ -43,7 +42,7 @@ namespace LlamaCoop
                 day=Today,minute=(int)(native.Clock.time/60)});
         }
 
-        // What moved along with the money says what it was for.
+        // The wallet only gives us the amount. Check what else changed.
         internal static void Reason(Dictionary<int,string> rows,string bag,out string item,out int count,out string kind)
         {
             item=kind=null;

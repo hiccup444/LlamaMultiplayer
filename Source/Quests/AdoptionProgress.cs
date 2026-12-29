@@ -86,7 +86,7 @@ namespace LlamaCoop
         }
     }
 
-    // The count is shared so jobs and milestones work. The report pays reputation, and that's personal.
+    // Jobs use the farm total. The report pays reputation for your own adoptions.
     [HarmonyPatch(typeof(DayUpdater),"updateModal")]
     static class OwnAdoptions
     {

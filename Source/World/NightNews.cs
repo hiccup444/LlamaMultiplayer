@@ -4,7 +4,7 @@ using WishUponALlama.Localization;
 
 namespace LlamaCoop
 {
-    // The host's game says what happened overnight in a few popups. Guests get the same in one note.
+    // Guests get the overnight popups in one note.
     internal sealed partial class Session
     {
         const int mostRunaways=3; // more than this won't fit in the note

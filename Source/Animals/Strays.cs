@@ -28,7 +28,7 @@ namespace LlamaCoop
             foreach(var animal in wild.animalDict.Values)Localize(animal);
         }
 
-        // When we last saw someone work on each one. The host's order counts, and goes to whoever could run the next floor.
+        // The first player on the next floor needs the host's order.
         readonly Dictionary<int,(float love,int turn)> worked=new Dictionary<int,(float love,int turn)>();
         int turn;
 
@@ -65,7 +65,7 @@ namespace LlamaCoop
 
         internal string Shared(string record)
         {
-            // Someone taming it still has a menu open. It isn't theirs until it joins the herd.
+            // The tame prompt clears wild before the animal joins the herd.
             return record.Replace("\"wild\":false","\"wild\":true").Replace("\"scene\":\""+forest+"\"","\"scene\":\""+run+"\"");
         }
 
@@ -154,7 +154,7 @@ namespace LlamaCoop
         internal bool AddsStrays => simulation==Me && !settleStrays;
         internal void FillLater() => fillArea=true;
 
-        // Runs once the area has loaded and the host has said who's in charge of it.
+        // Wait for the host to assign the area before spawning strays.
         void CheckStrays()
         {
             CheckTaming();
@@ -265,7 +265,7 @@ namespace LlamaCoop
             Tell(who,new Parcel{op="tameAnswer",count=m.count,name=reason,pose=reason!=null && first==null?1:0});
         }
 
-        // The first of a new kind pays a reward, so two people can't finish one at the same time.
+        // Otherwise two farmers could both get the first tame reward.
         string FirstOfKind(int animal,string who)
         {
             var herd=(Animals)native.game.objects[Native.herd];
@@ -338,8 +338,7 @@ namespace LlamaCoop
         }
     }
 
-    // The game takes the fee first and moves the animal in once the message is closed. Someone could fill the barn in between,
-    // so the fee waits and goes out together with the animal.
+    // The barn can fill up during the prompt. Charge when the animal moves in.
     [HarmonyPatch(typeof(GenericAnimal))]
     static class SkipFee
     {
@@ -417,7 +416,7 @@ namespace LlamaCoop
         static void Postfix() => Plugin.Current?.Touch(Native.wildAnimals);
     }
 
-    // Counts even when it didn't change how much they like us.
+    // An interaction counts even if friendship stays the same.
     [HarmonyPatch(typeof(ForestGeneration),"NoteStrayWorkedOn")]
     static class StrayWork
     {

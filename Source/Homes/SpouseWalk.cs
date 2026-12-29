@@ -10,7 +10,7 @@ namespace LlamaCoop
         const string town="MainScene",house="PlayerHouse";
         const int day=1440;
 
-        // Borrow time from home, keeping work and school on time. Andy goes home twice.
+        // Shorten the stay at home to fit the walk. Andy goes home twice.
         internal static void Move(int door,ref List<CharacterPath> paths,ref string[] times)
         {
             if(paths==null || times==null || times.Length!=paths.Count || !paths.Exists(p=>p?.scene==house))return;
@@ -80,7 +80,7 @@ namespace LlamaCoop
         }
     }
 
-    // The farm and the street share a scene. Walking from one to the other would cross empty space.
+    // The farm and The Green share a scene with a gap between them.
     [HarmonyPatch(typeof(GenericCharacter),"SetWakeUpTrue")]
     static class StreetCrossing
     {

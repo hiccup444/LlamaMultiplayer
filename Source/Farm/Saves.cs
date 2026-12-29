@@ -33,7 +33,7 @@ namespace LlamaCoop
         readonly HashSet<string> broken=new HashSet<string>(); // locked, the writer uses it too
         string opened;
         volatile string onlyCopy; // a finished .tmp we opened because the main file was no good
-        readonly Dictionary<string,string> missedMornings=new Dictionary<string,string>(); // their copies didn't work yet. Only the writer uses this
+        readonly Dictionary<string,string> missedMornings=new Dictionary<string,string>(); // failed morning backups, writer thread only
         internal string problem; // shown to the host once
         internal bool failing;
         internal bool Unfinished => writing!=null || pending!=null;
@@ -142,7 +142,7 @@ namespace LlamaCoop
                     if(ending!="")f.recovered=File.GetLastWriteTime(source).ToString("MMM d, HH:mm:ss");
                     return f;
                 }
-                // Another program may only have it open for a moment. Don't go back in time for that.
+                // A locked file isn't a corrupt save.
                 catch(Exception e) when(e is JsonException || e is InvalidDataException){reason=reason??e;}
             }
             throw reason??new FileNotFoundException("That farm's save is missing.");
@@ -150,12 +150,12 @@ namespace LlamaCoop
 
         internal void Queue(Farm farm,bool newDay=false)
         {
-            // Only the frozen copy goes to the writer.
+            // The farm can change while the writer is still saving it.
             var copy=farm.Freeze();
             queued++;
             if(morning && pending!=null && !newDay)
             {
-                // The morning backup has to be from the morning.
+                // An autosave can arrive before the morning backup is written.
                 later=copy;
                 laterNumber=queued;
             }
@@ -179,7 +179,7 @@ namespace LlamaCoop
                 writing=null;
                 if(finished.IsFaulted)
                 {
-                    // A full disk or a virus scan shouldn't end the session. A newer save replaces this one.
+                    // Retry a failed morning before the next regular save.
                     if(currentMorning && !morning)
                     {
                         if(pending!=null){later=pending;laterNumber=pendingNumber;}
@@ -268,7 +268,7 @@ namespace LlamaCoop
             }
             if(daily)missedMornings[target]=json;
             if(!missedMornings.TryGetValue(target,out var missed))return;
-            // The farm itself is safe by now. If this doesn't work, the next save tries the same morning again.
+            // The main save succeeded. Only the morning copy needs another try.
             try
             {
                 string copy=target+".morning";

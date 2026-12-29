@@ -94,7 +94,7 @@ namespace LlamaCoop
             }
         }
 
-        // The cached town graph can't draw a route from a cottage. Start the trail once outside.
+        // The town graph can't start a route inside a cottage.
         [HarmonyPatch(typeof(MapPinArrow),"CopyIndoorMapRoute")]
         static class Indoors
         {

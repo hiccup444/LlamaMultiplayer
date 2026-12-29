@@ -29,7 +29,7 @@ namespace LlamaCoop
             stamp=sent;
         }
 
-        // Whoever sends the animals works this out too, so they know what we'll guess.
+        // Use the same speed on both ends to predict the next step.
         internal static Vector2 Pace(Vector2 pace,Vector2 step,bool walking)
         {
             step=Vector2.ClampMagnitude(step,3.5f);
@@ -45,7 +45,7 @@ namespace LlamaCoop
                 return AnimalMotion.Step(from,goal,screen,dt);
             }
 
-            // Play a little behind the farm. Coast through a late update, never a long pause.
+            // A short delay smooths out late steps.
             var point=goal;
             if(span>.001f)
             {

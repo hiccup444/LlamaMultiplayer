@@ -171,7 +171,7 @@ namespace LlamaCoop
             }
         }
 
-        // We may not have seen them walk out, but anyone who joins now should know.
+        // Late guests can miss the walk out.
         void WentOn(Ceremony w)
         {
             if(w==mine || w==visit || w.interrupter==null)return;

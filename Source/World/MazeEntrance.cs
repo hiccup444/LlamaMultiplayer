@@ -5,7 +5,6 @@ using WishUponALlama.Localization;
 
 namespace LlamaCoop
 {
-    // The game asks whether to go in. With others on the farm, also ask who with.
     [HarmonyPatch(typeof(SceneTransition),"EnterAsPlayer")]
     static class MazeEntrance
     {

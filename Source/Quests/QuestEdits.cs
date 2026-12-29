@@ -37,7 +37,6 @@ namespace LlamaCoop
 
         internal const string letterCue="mailEvt."; // sends a letter the first time something happens
 
-        // Whether someone else already made one of these changes.
         internal static bool AnyDone(int row,string snapshot,string edits)
         {
             var current=Index(List(row,JObject.Parse(snapshot)));

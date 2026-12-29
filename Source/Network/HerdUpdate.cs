@@ -5,7 +5,7 @@ using System.Text;
 
 namespace LlamaCoop
 {
-    // The last herd each guest actually got on arrival, not whatever's on the farm when they leave.
+    // Compare against the herd the guest got on arrival.
     internal sealed class SentHerds
     {
         readonly List<(string who, string text)> visits = new List<(string, string)>();
@@ -39,7 +39,7 @@ namespace LlamaCoop
         }
     }
 
-    // Petting one animal shouldn't cost another 500 on rejoining.
+    // Send just the changed animals on rejoin.
     internal sealed class HerdUpdate
     {
         internal const int minHerdChars = 4 * 1024;

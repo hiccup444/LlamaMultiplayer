@@ -110,7 +110,7 @@ namespace LlamaCoop
             Favorites.Check(herd);
         }
 
-        // The game only does this while an area loads. Without it, a baby waits forever for a parent someone led away.
+        // The game only matches parents on load. A walk can leave a baby waiting.
         static void MatchParents(SpawnAnimal spawn,HashSet<int> moves)
         {
             foreach(var go in spawn.animalGameObject.list)

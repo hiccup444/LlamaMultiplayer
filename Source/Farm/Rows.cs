@@ -17,7 +17,7 @@ namespace LlamaCoop
 
     internal enum Owner { Host, Everyone, Player }
 
-    // Turns two versions of a row into a list of edits, then applies those edits to someone else's version.
+    // Apply just the edits so we keep changes from other farmers.
     internal sealed class Merge
     {
         internal readonly Func<int,string,string,string> changes,apply;

@@ -116,7 +116,7 @@ namespace LlamaCoop
                 from = to;
             }
 
-            // Missed a step. Carry on briefly, then wait for the next one.
+            // Only predict a missing step briefly.
             double late = time - from.time;
             if (from.walking && steps.Count > 1)
             {

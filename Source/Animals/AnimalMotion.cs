@@ -63,14 +63,14 @@ namespace LlamaCoop
                 float refresh=(a.pose&4)!=0 ? .2f : 1.25f;
                 float since=now-previous.time;
                 bool walking=(a.pose&previous.pose&4)!=0;
-                // They keep it walking until they hear otherwise.
+                // The other game keeps the last speed until the stop arrives.
                 var guess=walking?previous.pos+previous.pace*since:previous.pos;
                 if(!check && known && !previous.repeat && previous.pose==a.pose && since<refresh &&
                     (a.pos-guess).sqrMagnitude<step*step)continue;
                 var moved=a.pos-previous.pos;
                 if(known && since>.001f && since<=AnimalTrail.longest && moved.sqrMagnitude<=AnimalTrail.jump*AnimalTrail.jump)
                     a.pace=AnimalTrail.Pace(previous.pace,moved/since,walking);
-                // Give the start and stop a second chance on the next pass.
+                // send starts and stops twice in case we lose one
                 a.repeat=known && ((previous.pose^a.pose)&4)!=0;
                 a.time=now;
                 sent[a.id]=a;
@@ -218,7 +218,7 @@ namespace LlamaCoop
                 if(!animals.TryGetValue(point.id,out var a) || !a || a.ridden || a.animalTrait.follow ||
                     Plugin.Current?.Leader(point.id)!=farmer)continue;
                 targets.TryGetValue(point.id,out var target);
-                // A new walker has their own clock.
+                // Each walker has their own clock.
                 bool sameWalker=target!=null && target.animal==a && target.leader==farmer;
                 if(sameWalker && frame.seq<=target.sequence)continue;
                 if(!a.gameObject.activeSelf)

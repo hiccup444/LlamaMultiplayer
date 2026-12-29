@@ -28,7 +28,7 @@ namespace LlamaCoop
             reading=writing.ContinueWith(_=>Read(),TaskScheduler.Default);
         }
 
-        // The last farm we joined with this friend. Switching farms costs a full download.
+        // One cached farm per host and guest pair.
         string FileName()
         {
             using(var hash=SHA256.Create())

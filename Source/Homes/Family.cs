@@ -60,7 +60,7 @@ namespace LlamaCoop
         }
 
         // A child can have the same slot as the firstborn on another PC.
-        // Only ever age the four rows that came with our own farmer.
+        // Only age this farmer's four child slots.
         internal void FamilyMorning()
         {
             if(!family.HasValue)return;

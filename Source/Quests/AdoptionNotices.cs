@@ -34,7 +34,7 @@ namespace LlamaCoop
             AccessTools.Method(typeof(ItemAlert),"PromotePending").Invoke(alert,null);
     }
 
-    // The to-do list already announces the milestone. Polling in the middle adds it twice.
+    // The to-do list can announce the same milestone while we're polling.
     [HarmonyPatch(typeof(QuestProgressAlert),"Update")]
     static class AdoptionProgressNotice
     {

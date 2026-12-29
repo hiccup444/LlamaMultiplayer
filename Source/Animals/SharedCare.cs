@@ -45,7 +45,7 @@ namespace LlamaCoop
             return true;
         }
 
-        // Whether someone else already healed what this would have healed.
+        // Two heals can take the same animal past full health.
         internal static bool Overheals(HerdRecords herd,string edits)
         {
             foreach(var edit in JObject.Parse(edits).Properties())
@@ -58,7 +58,7 @@ namespace LlamaCoop
             return false;
         }
 
-        // Whether someone looked after an animal that's leaving here. A boarded one comes back, so that can't get lost.
+        // A boarded animal comes back with the care it had when it left.
         internal static bool Forgets(HerdRecords herd,string edits)
         {
             foreach(var edit in JObject.Parse(edits).Properties())
@@ -73,7 +73,7 @@ namespace LlamaCoop
             return false;
         }
 
-        // Someone petting an animal shouldn't stop it from being sold. If they just healed it, it's worth more.
+        // Healing changes the sale price. Petting doesn't.
         internal static bool OnlyCare(JObject before,JObject live)
         {
             if(Number(live,"health")>Number(before,"health"))return false;

@@ -13,7 +13,7 @@ namespace LlamaCoop
             if(s?.area!="MainScene")return;
             s.Touch(Native.trees);
             s.Touch(Native.fixtures);
-            // The wood. Sent on its own, it would survive a rejected chop.
+            // Sending wood separately could pay for a rejected chop.
             s.Touch(Native.decor);
         }
 

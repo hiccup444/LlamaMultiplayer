@@ -13,7 +13,7 @@ namespace LlamaCoop
             if(running)checkMuseum=Now+donationTime;
         }
 
-        // Two people can fill the last two exhibits at once, and each still sees the other's as empty.
+        // Two farmers can fill the last exhibits before either sees a complete museum.
         void CheckMuseum()
         {
             if(checkMuseum==0 || Now<checkMuseum || pending || paused || SceneTransition.transitionInProgress)return;

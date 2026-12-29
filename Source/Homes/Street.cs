@@ -206,7 +206,7 @@ namespace LlamaCoop
             System.Array.Clear(names,0,names.Length);
         }
 
-        // Don't rescan the rest of town just to add the street.
+        // A separate graph saves us a town rescan.
         static GridGraph grid;
         static void Paths()
         {

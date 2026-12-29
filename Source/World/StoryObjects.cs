@@ -14,7 +14,7 @@ namespace LlamaCoop
         }
     }
 
-    // Most scenery reads its flag once, in Start. Scenery.cs registers how each kind changes later.
+    // Most scenery only reads its flag in Start.
     static class StoryObjects
     {
         struct Watcher

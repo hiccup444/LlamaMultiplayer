@@ -71,7 +71,7 @@ namespace LlamaCoop
             }
         }
 
-        // Both the roof and the sign should say "remove pin" when the cursor moves over them.
+        // The sign and roof share a pin.
         [HarmonyPatch(typeof(MapController),"AreaId")]
         static class Hint
         {

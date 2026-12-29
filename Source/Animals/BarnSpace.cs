@@ -6,17 +6,16 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Their game already checked for room, but someone else may have used it since.
+    // The last space can go while the barn menu is open.
     static class BarnSpace
     {
         const int spacePerUpgrade=30; // from BuySellAnimal.BarnCapacity
         static SceneInfos sizes;
         static GenericAnimal arriving; // the host tamed it, but it only moves in once they close the message
 
-        // Only check the move that would put this barn over its limit.
         static bool Over(int count,int more,int most) => more>0 && count<=most && count+more>most;
 
-        // The game itself can overfill one barn when you tame or collect an animal, so a full one only matters if someone just filled it.
+        // Taming or collecting a boarded animal can already put a barn over capacity.
         internal static bool Taken(Native native,string edits,bool raced)
         {
             int growth=0;
@@ -59,7 +58,7 @@ namespace LlamaCoop
 
         static readonly string[] binUpgrades={"binUpgradeWater_","binUpgradeFood_"}; // followed by the barn's name
 
-        // Animals and bin upgrades go by the barn's name. Someone can rename it while someone else moves an animal in.
+        // Animals and bin upgrades both use the barn name.
         internal static bool Renamed(Native native,string animals,string buildings,string flags)
         {
             var barns=new HashSet<string>(((PlacedBuildings)native.game.objects[Native.buildings]).GetBuildings()
@@ -88,14 +87,14 @@ namespace LlamaCoop
                 if(kind!=null && edit.Value[1] is JObject upgrade && !(bool)upgrade["value"] && !barns.Contains(edit.Name.Substring(kind.Length)))return true;
             }
             if(old.Count==0)return false;
-            // Whoever renamed it didn't know about these yet.
+            // New arrivals and upgrades can still have the old name.
             var owned=(ObjectRetrievalStatuses)native.game.objects[Native.flags];
             return ((Animals)native.game.objects[Native.herd]).animalDict.Values.Any(a=>
                     a.type!=Type.Fish && old.Contains(a.home) && moves[a.id.ToString()]==null) ||
                 old.Any(name=>binUpgrades.Any(kind=>bought[kind+name]==null && owned.HasStatus(kind+name) && !owned.GetStatus(kind+name)));
         }
 
-        // Animals whose barn is missing get a new one whenever an area loads. The host's PC does it for everyone.
+        // Each area load tries to fix missing homes. Only the host picks the new barn.
         [HarmonyPatch(typeof(BuySellAnimal),"RepairBarnHomes")]
         static class Homeless
         {

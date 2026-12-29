@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Finds the animals that changed since the last look. Writing the whole herd out to compare it is slow.
+    // Serializing the whole herd on every check gets expensive.
     internal sealed class HerdWatch
     {
         readonly Dictionary<int,Animal> seen=new Dictionary<int,Animal>();
@@ -68,7 +68,7 @@ namespace LlamaCoop
             return records;
         }
 
-        // Friendship goes up a little on every step of a walk. Eight people walking animals would send nothing else.
+        // Walks add friendship every step. Send it in batches.
         static bool Creeping(Animal was,Animal animal)
         {
             const float step=.25f;
@@ -136,7 +136,7 @@ namespace LlamaCoop
             if(type.IsPrimitive || type.IsEnum)return Expression.Equal(a,b);
             if(type==typeof(string) || type==typeof(int[]))
                 return Expression.Call(typeof(AnimalFields),nameof(SameValue),null,a,b);
-            // Anything new counts as changed. It's slower, but nothing gets lost.
+            // Treat unfamiliar field types as changed.
             if(!type.IsClass || type.IsArray || type.IsGenericType)return Expression.Constant(false);
             var none=Expression.Constant(null,type);
             var both=Expression.AndAlso(Expression.NotEqual(a,none),Expression.NotEqual(b,none));

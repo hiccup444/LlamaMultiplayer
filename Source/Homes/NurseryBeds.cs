@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Two families can bring a firstborn each when they move in together.
+    // Both firstborns can get the same bed when their parents move in together.
     static partial class NurseryBeds
     {
         const int builtIn=5;

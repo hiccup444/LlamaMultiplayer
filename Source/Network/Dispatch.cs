@@ -70,7 +70,7 @@ namespace LlamaCoop
 
         readonly Dictionary<string,float> told=new Dictionary<string,float>();
 
-        // We gave up on them, but they don't know that. Anything they do now would be lost.
+        // This player may still think they're connected.
         void Forgotten(string who)
         {
             const float again=5; // seconds
@@ -123,7 +123,7 @@ namespace LlamaCoop
                     Send(who,new Parcel{op="bye",instance=m.instance,name=reason});
                 else if(m.instance==null || !greeted.TryGetValue(who,out var known) || known!=m.instance)
                 {
-                    // Their game closed without saying goodbye. The old connection is no use to them.
+                    // A crash can leave the old connection open.
                     if(people.ContainsKey(who))Gone(who);
                     greeted[who]=m.instance;
                     Admit(who,null,m);
@@ -138,7 +138,7 @@ namespace LlamaCoop
             }
             if(!Current(sender,m))return;
             sender.heard=Now;
-            // Movement piles up while either game is loading. It's cheap to catch up on.
+            // Movement packets pile up while loading.
             if(!messages.unlimited.Contains(m.op))
             {
                 if(Now-sender.window>1){sender.window=Now;sender.commands=0;}
@@ -203,7 +203,7 @@ namespace LlamaCoop
                 if(m.op!="ping")plugin.Trace("Nothing handles "+m.op);
                 return;
             }
-            // Nothing may overtake an older change. Someone leaving doesn't get another farmer, and still needs the last answer.
+            // On exit we still need the last answer, even if the farmer is gone.
             bool last=queued && leavingFarm && (m.op=="answer" || m.op=="patch");
             if((!running || !hero && !last || !queued && waiting.Count>0) && messages.needFarm.Contains(m.op))
             {

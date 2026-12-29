@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // A late report used to pull someone back a step every time we heard from town.
+    // Snapping to a late position pulls the NPC back a step.
     internal sealed class TownPace
     {
         struct Change

@@ -90,7 +90,7 @@ namespace LlamaCoop
             bool room=Above(taken,feet,.12f,out _).y==feet.y;
             if(under && room)return feet;
 
-            // In a queue the next farmer can push our name all the way up the street.
+            // A line of players can push a name several tiles up.
             float cost=best.y-home.y;
             for(int i=-2;i<=2;i++)
             {
@@ -104,7 +104,7 @@ namespace LlamaCoop
                 best=box;
                 cost=move;
             }
-            // In two crowded rows the front names would look like they belonged to the back row.
+            // High labels can look like they belong to the back row.
             return room && cost>.65f ? feet : best;
         }
 

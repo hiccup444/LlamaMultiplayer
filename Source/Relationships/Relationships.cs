@@ -38,7 +38,7 @@ namespace LlamaCoop
             return true;
         }
 
-        // They left before the day report, which is where the game adds this up. Leaving during it counts too, since nothing is sent until morning.
+        // A guest can leave during the report. Their totals only go out in the morning.
         void PayMissedDay()
         {
             var me=native.Person;

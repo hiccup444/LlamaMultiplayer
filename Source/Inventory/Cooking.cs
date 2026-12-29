@@ -13,7 +13,7 @@ namespace LlamaCoop
 
         static string before,after;
 
-        // Until the food is done, the farm still has the ingredients. Losing the connection now shouldn't cost them.
+        // Keep ingredients in the saved bag until the dish is ready.
         internal static string Bag(Native native)
         {
             string now=native.Capture(Native.bag);
@@ -22,7 +22,7 @@ namespace LlamaCoop
             return now==after || used==null?before:BagEdits.Apply(Native.bag,now,used);
         }
 
-        // What's in the bag without the ingredients in the pan. Null if it doesn't have them anymore.
+        // An earlier order may have used the last ingredient.
         internal static string Without(string bag)
         {
             var used=before==null || !pan || ingredients(pan)==null?null:BagEdits.Changes(Native.bag,before,after);
@@ -32,7 +32,6 @@ namespace LlamaCoop
             return BagEdits.Apply(Native.bag,bag,used);
         }
 
-        // The host's answer may say someone else took an ingredient first. Then there's no food, and the rest goes back in the bag.
         internal static void Check(Native native,string known,string answer)
         {
             if(before==null || !pan || ingredients(pan)==null)return;
@@ -43,7 +42,7 @@ namespace LlamaCoop
             native.Apply(Native.bag,all);
         }
 
-        // Closing the kitchen hands over the food early. A recipe without a result makes nothing.
+        // Closing the kitchen gives out the dish. Clear the recipe first.
         internal static void Stop()
         {
             before=null;
@@ -95,7 +94,7 @@ namespace LlamaCoop
             }
         }
 
-        // The ingredients are already used. Closing the kitchen hands over the food, but a scene that's going away may have lost the bag first.
+        // The bag can unload before we get the finished dish.
         internal static void Finish()
         {
             foreach(var cart in UnityEngine.Object.FindObjectsByType<ShoppingCart>(FindObjectsSortMode.None))

@@ -2,7 +2,7 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // Guests send how much they spent or earned, so two people can use the farm's money at the same time.
+    // Two purchases can start with the same balance. Send the difference.
     static class WalletEdits
     {
         const double most=1e10;

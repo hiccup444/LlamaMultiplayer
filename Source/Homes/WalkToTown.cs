@@ -27,7 +27,7 @@ namespace LlamaCoop
         }
     }
 
-    // The parent is already being sent. Let the same follower AI handle the walk here.
+    // The parent already sends their steps. The child can follow locally.
     internal sealed class WalkToTown
     {
         readonly string parent;
@@ -84,7 +84,7 @@ namespace LlamaCoop
         static readonly Func<Children,Vector3,bool> inWall=AccessTools.MethodDelegate<Func<Children,Vector3,bool>>(
             AccessTools.Method(typeof(Children),"InWall"));
 
-        // The two path grids don't touch. Take the same shortcut as the farmer.
+        // The two path grids don't touch.
         internal static void Cross(Children child,Vector2 to)
         {
             child.SetWakeUpTrueFollow();

@@ -9,7 +9,7 @@ namespace LlamaCoop
 
         void SendAnimals()
         {
-            // Count frames, not recipients. A late packet can still have the newest position for a pet.
+            // One frame number per update. A late packet can still be newer for one pet.
             frame++;
             List<AnimalMotion.Sample> actors=null;
             foreach(var pair in people)

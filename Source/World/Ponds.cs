@@ -50,7 +50,7 @@ namespace LlamaCoop
         internal static bool Exists(string name) => !string.IsNullOrEmpty(name) &&
             (Native.Find<BuySellAnimal>()?.IsNaturalPond(name)==true || ((PlacedPonds)Plugin.Current.native.game.objects[Native.ponds]).Get(name)!=null);
 
-        // Someone can fill in a pond just as someone else picks it. The game moves the fish of a removed pond to the farm's own.
+        // A missing pond sends its fish back to the farm pond.
         internal static void Rehome(Session s)
         {
             var shop=check?Native.Find<BuySellAnimal>():null;

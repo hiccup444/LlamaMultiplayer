@@ -7,7 +7,7 @@ namespace LlamaCoop
 {
     internal sealed partial class Farm
     {
-        // A bag that left with its farmer doesn't count, or the exhibit could stay empty for good.
+        // An award in an offline player's bag can't fill the exhibit.
         internal bool Holds(string item,ICollection<string> here)
         {
             if(drops.Values.Any(d=>d.item==item))return true;

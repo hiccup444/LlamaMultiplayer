@@ -4,7 +4,7 @@ using Newtonsoft.Json.Linq;
 
 namespace LlamaCoop
 {
-    // A saved herd, split into one piece of text per animal. Changing one leaves the rest alone.
+    // Keep the other animals as JSON when one changes.
     internal sealed class HerdRecords
     {
         const string keyList="\"animalDict\":{\"keys\":[";
@@ -21,7 +21,6 @@ namespace LlamaCoop
         readonly string start;
         string finish,text,header;
 
-        // The same few versions get compared over and over.
         static readonly HerdRecords[] recent=new HerdRecords[6];
         static int slot;
 
@@ -77,7 +76,7 @@ namespace LlamaCoop
             return herd;
         }
 
-        // Where the last animal ends. A name can have brackets in it.
+        // An animal's name can contain brackets.
         static int Close(string json,int at)
         {
             int depth=0;
@@ -261,7 +260,7 @@ namespace LlamaCoop
             return result;
         }
 
-        // The same animals as these edits, as they are now.
+        // Send the current records for just the animals in the edit.
         internal string Settle(string edits)
         {
             var settled=new JObject();

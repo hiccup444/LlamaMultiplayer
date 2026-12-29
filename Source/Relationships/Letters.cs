@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LlamaCoop
 {
-    // Everyone has their own mailbox. Only the letters that changed are saved and sent, since the text comes with the game.
+    // The game supplies the text. Only send the letters this farmer changed.
     internal sealed class Letters
     {
         const int welcomeDay=1; // the first letters explain the game, so late arrivals get those too
@@ -103,7 +103,7 @@ namespace LlamaCoop
             return Native.Compact(packed);
         }
 
-        // About the farm rather than one person: adoptions, buildings, the museum, harvests and repairs.
+        // Shared letters about adoptions, buildings, the museum, harvests and repairs.
         internal static readonly HashSet<int> farmNews=new HashSet<int>
             {388,389,390,391,393,394,395,396,397,398,399,400,401,402,403,405,408,409,410,426};
         internal const int unsorted=Mailbox.LockedDay+2; // SortOldNews checks these once the farm has loaded

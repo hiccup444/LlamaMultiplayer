@@ -44,7 +44,7 @@ namespace LlamaCoop
         }
         internal static GameSaveManager Manager(AccountListCreator menu)
         {
-            // The title screen comes with its own save manager, which the game destroys a moment later. Use the one that stays.
+            // The title screen has a second, temporary save manager.
             var kept=Traverse.Create(typeof(GameSaveManager)).Field<GameSaveManager>("instance").Value;
             if(kept)menu.gameSaveManager=kept.gameObject;
             else if(!menu.gameSaveManager)menu.gameSaveManager=GameObject.FindGameObjectWithTag("gameSaveManager");
@@ -112,7 +112,7 @@ namespace LlamaCoop
             return Compact(data);
         }
 
-        // Process-local Unity references never go into a live object on another PC.
+        // Unity instance ids only mean something in this game session.
         internal static string Portable(string json)
         {
             if(json.IndexOf("instanceID",StringComparison.Ordinal)<0)return json;
@@ -151,7 +151,7 @@ namespace LlamaCoop
             }
         }
 
-        // Only the farmer who heard them ask knows it. After that they can ask for another pet on their own.
+        // Only the farmer who got the request has canAdopt set at first.
         void Requests()
         {
             foreach(var card in ((AdoptionRequests)game.objects[requests]).requests)
@@ -217,7 +217,7 @@ namespace LlamaCoop
         {
             if(i==position){returnPosition=json;return;}
             if(i==player)returnScene=(string)JObject.Parse(json)["saveScene"];
-            // An open menu can keep an animal, so each one has to stay itself.
+            // An open menu still holds the original animal.
             if(game.objects[i] is Animals pets)
             {
                 bool live=Herd.Tracks(i) && Plugin.Current?.running==true;

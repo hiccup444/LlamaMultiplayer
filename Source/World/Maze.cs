@@ -50,7 +50,7 @@ namespace LlamaCoop
             strays.Enter(together?maze:null);
             return Seeds.For(worldSeed,maze);
         }
-        // Walking in from outside starts on the first floor. A group that's further down would never be reached.
+        // The entrance always starts on floor one. A group may already be deeper.
         internal void JoinGroup(Forest forest)
         {
             if(maze!=null)return;
@@ -114,7 +114,7 @@ namespace LlamaCoop
                     if(who!=Me)
                     {
                         Send(who,new Parcel{op="stars",area=next,data=Wire.Json(found)});
-                        // They could be the first one there, and then they decide which strays come along.
+                        // Whoever loads the next floor first needs the stray order.
                         Send(who,new Parcel{op="tended",data=Wire.Json(strays.Order)});
                     }
                     else if(found.Count>0)Sweep();
@@ -216,7 +216,7 @@ namespace LlamaCoop
             }
             Broadcast(new Parcel{op="next",area=from,x=share},onlyArea:from);
             if(area==from)NextFloor(new Parcel{area=from,x=share});
-            // Someone running from a goose helped too. They catch up with the group when they get back.
+            // Players on a goose chase still get their share.
             if(share>0)foreach(var runner in chasing)
                 if(runner.Value==from)Tell(runner.Key,new Parcel{op="share",x=share});
         }
@@ -233,7 +233,7 @@ namespace LlamaCoop
         [FromHost("next")]
         void NextFloor(Parcel m)
         {
-            // The wallet is shared, but the day's report and some letters go by what each person earned.
+            // Reports and letters use personal earnings even with a shared wallet.
             if(m.x>0)StarShare(m);
             if(m.area==area || (area=="GeeseMiniGame" && m.area==maze))nextFloor=m.area;
         }

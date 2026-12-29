@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace LlamaCoop
 {
-    // Runs on the host when a player asks for something: void Method(string who,Parcel m)
+    // Host handler signature is void Method(string who, Parcel m)
     [AttributeUsage(AttributeTargets.Method)]
     internal sealed class FromGuestAttribute : Attribute
     {
@@ -17,7 +17,7 @@ namespace LlamaCoop
         }
     }
 
-    // Runs on a guest when the host sends something: void Method(Parcel m)
+    // Guest handler signature is void Method(Parcel m)
     [AttributeUsage(AttributeTargets.Method)]
     internal sealed class FromHostAttribute : Attribute
     {

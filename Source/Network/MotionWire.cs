@@ -4,14 +4,12 @@ using System.Linq;
 
 namespace LlamaCoop
 {
-    // Movement goes out many times a second, so it leaves out whatever the other side already knows.
     static class MotionWire
     {
         internal const byte farmers=1,herd=2,relayedHerd=3,town=4; // 0 is zipped JSON
         internal const int mostNearby=16;
         const int largest=4096,mostPeople=128;
         const float stepUnits=256,cameraUnits=32,sizeUnits=256,spotUnits=50,targetUnits=256; // Spot rounds to 50ths too
-        // What a step includes
         const byte walking=1,wet=2,riding=4,camera=8,asking=16,leading=32,shortPosition=64,shortSequence=128;
         // A nearby animal fits its offset and pose in four bytes. The top bit marks one that doesn't.
         const uint far=1u<<31;
@@ -21,8 +19,8 @@ namespace LlamaCoop
 
         internal static byte[] Pack(Parcel m) => m.op=="motion"?Packets(new List<Parcel>{m},true).Single():m.op=="town"?PackTown(m):PackHerd(m);
 
-        // Everyone who took a step since the last packet. Only whoever runs the area needs to know what they can see.
-        // After a hitch there can be more steps than one packet holds.
+        // Only the player running the area needs the others' camera bounds.
+        // A long frame can leave more steps than one packet holds.
         internal static IEnumerable<byte[]> Packets(List<Parcel> steps,bool views)
         {
             using(var buffer=new MemoryStream(32*steps.Count))
@@ -123,7 +121,7 @@ namespace LlamaCoop
             return m;
         }
 
-        // The epoch belongs to one area and one person running it, so the area's name isn't needed.
+        // The epoch identifies the area and who's running it.
         static byte[] PackHerd(Parcel m)
         {
             using(var buffer=new MemoryStream(32+(m.tracks?.Length??0)))
