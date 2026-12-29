@@ -3,6 +3,7 @@
 !.gitattributes
 !Build.ps1
 !README.md
+!LICENSE
 !Source/
 !Source/**/
 !Source/**/*.cs

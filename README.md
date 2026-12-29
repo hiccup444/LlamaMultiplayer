@@ -115,3 +115,7 @@ If Steam is installed elsewhere, pass the game folder to `-Game`.
 ```
 
 The script writes `LlamaMultiplayer.dll` to the repo root.
+
+## License
+
+Llama Multiplayer is available under the [MIT License](LICENSE). The game artwork shown in the screenshots and GIFs belongs to its respective owners.
